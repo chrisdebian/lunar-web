@@ -101,6 +101,7 @@ const footerLinks: FooterCategory[] = [
     links: [
       { text: 'About', href: '/about' },
       { text: 'History', href: '/history' },
+      { text: 'Quality', href: '/quality' },
       { text: 'Roadmap', href: '#', external: true },
       { text: 'Team', href: '#', external: true }
     ]
