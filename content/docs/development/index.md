@@ -12,4 +12,4 @@ New to modules? Start with [Writing Modules](/docs/development/module-writing), 
 ::section-index
 ::
 
-To improve this website and its documentation, see [Contributing to Documentation](/docs/contributing). Lunar's own tools are developed on [GitHub](https://github.com/lunar-linux), and the developers are in #lunar on Libera.Chat.
+To report a bug or send a change to Lunar, its tools or this website, see [Contributing to Lunar](/docs/contributing). Lunar's own tools are developed on [GitHub](https://github.com/lunar-linux), and the developers are in #lunar on Libera.Chat.
