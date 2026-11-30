@@ -9,7 +9,7 @@ order: 3
 
 **Status:** This guide dates from Lunar's move to the modular XOrg 7 in 2006 and is kept for historical reference. It predates systemd, libinput and Wayland.
 
-**Current users should refer to:** [Setting up a desktop](/docs/installation/desktop-environments)
+**Current users should refer to:** [Setting up a desktop](/docs/installation/desktop-environments) and [Configuring X](/docs/installation/xorg-setup)
 
 This guide covers installing and configuring XOrg 7.x, the modular X Window System, on Lunar Linux. All commands require root privileges.
 
