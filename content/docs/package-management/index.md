@@ -19,27 +19,15 @@ Lunar Linux's package management system is distinctive because all applications 
 
 ## Package Management Tools
 
-Lunar provides two mutually exclusive package management implementations:
-
-### lunar (Stable)
-
-The stable, production-ready package management system. This is what most users should run.
+Day to day you use three commands, all part of the `lunar` module:
 
 ```bash
-lin package-name          # Install a package
-lunar update             # Update all installed packages
-lunar renew package-name # Rebuild a package
+lin package-name   # Install a package
+lunar update       # Fetch the latest moonbase and update everything that's out of date
+lvu expired        # List installed packages that are older than your moonbase
 ```
 
-### theedge (Development)
-
-The development branch containing experimental features and improvements. Use this only if you want to help test new functionality or need bleeding-edge features.
-
-```bash
-lin theedge  # Switch to development branch
-```
-
-**Important:** `lunar` and `theedge` are mutually exclusive. Installing one removes the other.
+To see what's out of date before updating, run `lin moonbase` (fetch the latest moonbase only), then `lvu expired`, then `lin package-name` for one package or `lunar renew` for all of them. To rebuild one package from the moonbase you already have, run `lin -c package-name`. To rebuild every installed package, run `lunar rebuild`.
 
 ## Core Components
 
@@ -63,12 +51,12 @@ In Lunar, a "module" is a package definition containing:
 
 If you're familiar with other package managers:
 
-| System | Lunar Equivalent | Type |
-|--------|-----------------|------|
-| apt-get / dpkg (Debian) | lin / lunar | Binary → Source |
-| yum / rpm (Red Hat) | lin / lunar | Binary → Source |
-| emerge / portage (Gentoo) | lin / lunar | Source-based |
-| pacman (Arch) | lin / lunar | Binary → Source |
+| System | Installs | Lunar equivalent |
+|--------|----------|------------------|
+| apt / dpkg (Debian) | binary packages | `lin`, `lunar update` |
+| dnf / rpm (Fedora, Red Hat) | binary packages | `lin`, `lunar update` |
+| emerge / portage (Gentoo) | from source | `lin`, `lunar update` |
+| pacman (Arch) | binary packages | `lin`, `lunar update` |
 
 Lunar is most similar to Gentoo's Portage but with a different philosophy and implementation.
 

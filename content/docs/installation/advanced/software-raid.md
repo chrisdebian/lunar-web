@@ -307,6 +307,6 @@ Verify:
 
 ## See Also
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [Installing Without CD](/docs/installation/advanced/no-cd-installation)
 - [Kernel Parameters](/docs/installation/advanced/kernel-parameters)

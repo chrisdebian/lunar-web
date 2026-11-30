@@ -22,92 +22,40 @@ Whether your installation was smooth or challenging, your experience is valuable
 
 ## Featured Reports
 
+These three reports were written on the old Lunar wiki. Each summary below is taken from the report itself; the links go to archived copies of the full text.
+
 ### Skinwalker: Installing Lunar on an Eee PC
 
 **Date:** February 25, 2009
 **Author:** Skinwalker / The_Deliberator
 
-**Background:**
+**System:** Asus Eee PC 1000H, Intel Atom N270 at 1.6 GHz, 1 GB RAM, 160 GB disk, Intel 945 graphics at 1024×600, Ralink wireless
 
-I'm a Doctoral student from the University of Stuttgart, Germany, with a background in Chemical Engineering. While not a Linux expert, I've been using Unix systems for about eight years, starting with Sun Solaris on SPARC for mathematical modeling and simulation work.
+A doctoral student who had moved from Red Hat through Gentoo, Debian and Arch, and had already moved their desktops to Lunar, installed it on a new netbook from a USB stick. The install followed the installation manual with no tweaks; on the slow Atom, rebuilding gcc ran overnight and the first `lunar update` took a working day, without errors. Ethernet, USB, the touchpad, the webcam and sound worked out of the box. The screen needed the Intel X driver and an `xorg.conf` edit for the right resolution, and wireless needed Ralink's own driver built by hand, since the 2.6.27 kernel had no support for it. The verdict: if you're thinking about Lunar on an Eee PC, go ahead.
 
-My first personal Linux installation was on an ancient computer from a friend. Since then, I've never looked back. When I got an Asus Eee PC, I immediately wanted to run Lunar Linux on it.
+**Read the full report:** [User Talk: Skinwalker](https://web.archive.org/web/20260521070525/http://wiki.lunar-linux.org/User_talk:Skinwalker) (archived copy)
 
-**System Specifications:**
-
-- **Device:** Asus Eee PC
-- **Purpose:** Portable development and research system
-- **Special Considerations:** Limited storage, lightweight system requirements
-
-**Experience:**
-
-The Eee PC presented unique challenges due to its compact design and limited storage. However, Lunar's source-based approach allowed me to build a lean system optimized specifically for the hardware constraints.
-
-**Key Takeaways:**
-
-- Lunar works excellent on resource-constrained systems when properly optimized
-- The ability to compile only needed features saved significant disk space
-- Build times were longer than on desktop systems but manageable
-
-**Read the full report:** [User Talk: Skinwalker](http://wiki.lunar-linux.org/User_talk:Skinwalker) on the Lunar Linux wiki
-
-### Moe: Reinstalling Lunar on New Hardware
+### Moe: Building a New Lunar Desktop
 
 **Date:** April 30, 2006
 **Author:** moe@lunar-linux.org
 
-**Background:**
+**System:** AMD Athlon 64 3200+, ASRock 939Dual-SATA2 (ULi 1695 chipset), 512 MB RAM (later 2 GB), Hitachi Deskstar 160 GB SATA disk, GeForce 3 Ti (later a GeForce 7600GT), LG DVD-RAM drive
 
-After several years of running Lunar (last fresh installation was version 1.3.x), I built a new computer and decided to do a complete fresh installation rather than migrating my existing system.
+A Lunar developer's notes on building a quiet desktop for gaming at high resolution. Two things needed work: the SATA-II disk ran at half speed because Hitachi ships the drive limited to 1.5 Gbps (their own utility lifted the limit, and enabled quieter acoustic management too), and the DVD burner ran without DMA until it turned out that the ULi chipset needed the kernel's `uli_15x3` IDE driver, which nothing in its help text pointed to. The report ends with "to be continued".
 
-**System Specifications:**
-
-- **CPU:** AMD Athlon 64 3200+
-- **RAM:** 512 GB
-- **Graphics:** GeForce 3 Ti (from eBay)
-- **Motherboard:** ASRock with ULi 1695 939-socket chipset
-
-**Experience:**
-
-Coming back to a fresh installation after years of updates-only, I encountered both familiar and new challenges. The installer had evolved significantly since version 1.3, and the process was much smoother than I remembered.
-
-**Key Takeaways:**
-
-- Fresh installations give you a clean start and are worth doing periodically
-- Hardware detection had improved significantly since earlier versions
-- The AMD64 architecture was well-supported
-
-**Read the full report:** [User Reports: Moe](http://wiki.lunar-linux.org/User_Reports:Moe) on the Lunar Linux wiki
+**Read the full report:** [User Reports: Moe](https://web.archive.org/web/20260521075954/http://wiki.lunar-linux.org/User_Reports:Moe) (archived copy)
 
 ### Engelsman: A Newbie's Experience Installing Lunar
 
 **Date:** September 3, 2005
 **Author:** Engelsman
 
-**Background:**
+**System:** a new home desktop in 2005, with a 3Com network card, an Atheros wifi card, an ATI Radeon 9100 and a modem connection
 
-I started using Unix V7 on a PDP-11/70 back in 1983, modifying kernel drivers for the Cambridge Ring local area network. After years of system administration on Sun, Apollo, and HP boxes, I found myself out of touch with modern Linux when we switched to Lunar at work.
+A Unix veteran (V7 on a PDP-11/70 in 1983, years of Sun, Apollo and HP systems) who ran Lunar at work set it up at home as a development machine. The report is a long, candid diary: installing 1.5.0 and 1.5.1, working through `man lfirsttime`, learning the hard way that `lin -r` reconfigures a module, setting up X, Xfce and Firefox, building a 2.6 kernel, getting the wifi card working with madwifi, sound, a 7-button mouse, and the fallout of the first `lunar update` runs. Several problems were solved with help from developers on #lunar.
 
-My previous home Linux experience was a failed RedHat installation on a 90MHz PC without network connectivity. Now, with new hardware and a modem, I wanted to set up a proper development environment using Lunar.
-
-**System Specifications:**
-
-- **Previous System:** 90MHz PC (too slow, abandoned)
-- **New System:** Modern desktop (2005 era) with modem connection
-- **Purpose:** Personal development workstation for FLTK interface development
-
-**Experience:**
-
-As someone with deep Unix experience but rusty on modern Linux, Lunar presented both challenges and opportunities. The source-based approach felt familiar from my BSD and Solaris days, but the tooling and automation were impressive.
-
-**Key Takeaways:**
-
-- Lunar is accessible to Unix veterans coming back to Linux
-- The learning curve is steep but rewarding
-- Compilation-from-source makes more sense on modern hardware than old 90MHz systems
-- Good documentation and IRC support are essential
-
-**Read the full report:** [User Reports: Engelsman](http://wiki.lunar-linux.org/User_Reports:Engelsman) on the Lunar Linux wiki
+**Read the full report:** [User Reports: Engelsman](https://web.archive.org/web/20260521083232/http://wiki.lunar-linux.org/User_Reports:Engelsman) (archived copy)
 
 ## Contributing Your Report
 
@@ -170,38 +118,8 @@ A good user report typically contains:
 2. **Include all relevant hardware details**
 3. **Document your process** with commands and configurations
 4. **Submit via:**
-   - GitHub pull request to the documentation repository
-   - Email to the Lunar mailing list
-   - Post in the Lunar forums
-
-## Hardware Compatibility Database
-
-Based on user reports, here's a summary of well-supported hardware:
-
-### CPUs
-
-- **Intel:** Excellent support for all modern and legacy Intel processors
-- **AMD:** Full support for AMD processors, including Athlon and Ryzen
-- **ARM:** Growing support, check for specific board compatibility
-
-### Graphics
-
-- **Intel:** Well-supported with open-source drivers
-- **NVIDIA:** Excellent support with proprietary drivers, good with nouveau
-- **AMD:** Good support with open-source radeon/amdgpu drivers
-
-### Chipsets
-
-Most modern chipsets are well-supported. Legacy hardware (10+ years old) typically works but may require specific kernel configuration.
-
-### Special Hardware
-
-User reports document success with:
-- Software RAID configurations
-- USB peripherals (keyboards, mice, cameras)
-- Various network adapters
-- Wireless devices
-- Bluetooth adapters
+   - a pull request to the [website repository](https://github.com/lunar-linux/lunar-web)
+   - an email to the [lunar mailing list](https://lists.lunar-linux.org/postorius/lists/lunar.lunar-linux.org/)
 
 ## Tips from the Community
 
@@ -239,11 +157,8 @@ Outdated reports remain valuable as historical reference.
 
 ## See Also
 
-- [Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [Build Times Guide](/docs/guides/build-times)
 - [FAQ](/docs/faq)
 - [Contributing to Lunar](/docs/contributing)
 
----
-
-**Note:** Full user report content is available in the original wiki archives. Links above reference the original content locations. We're working to migrate complete reports to the new documentation system.

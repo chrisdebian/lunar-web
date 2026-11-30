@@ -7,7 +7,7 @@ author: "cavalier"
 
 As people have started asking if Lunar-Linux were a dead project, we would like to inform you that it is not. Developers are working on improving the Lunar components and new/updated modules that hit the Moonbase every week.
 
-The next installation ISO has been in development for some time now and there have been 4 development releases on the [lunar-dev](http://lists.lunar-linux.org/cgi-bin/mailman/listinfo/lunar-dev) mailing list.
+The next installation ISO has been in development for some time now and there have been 4 development releases on the mailing list.
 
 _What is the current state?_
 
@@ -19,4 +19,4 @@ There are still some things to work out. The ISO doesn't automatically run the g
 
 _What can I do?_
 
-You can help us with the development by testing or giving us feedback. Just register on the [lunar-dev](http://lists.lunar-linux.org/cgi-bin/mailman/listinfo/lunar-dev) mailing list test the new ISO releases and report the problems you find.
+You can help us with the development by testing or giving us feedback. Just register on the mailing list, test the new ISO releases and report the problems you find.

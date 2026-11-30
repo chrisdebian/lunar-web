@@ -65,7 +65,7 @@ lin -p nano      # only install if it isn't installed already
 ```bash
 lvu installed          # every installed module and its version
 lvu installed nano     # the installed version of one module
-lvu expired            # installed modules with a newer version in the moonbase
+lvu expired            # installed modules older than your moonbase (run lin moonbase first)
 ```
 
 ## Update the system

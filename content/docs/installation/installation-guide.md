@@ -3,7 +3,7 @@ title: "Installation Guide"
 description: "Step-by-step guide to installing Lunar Linux from the daily ISO"
 category: "installation"
 order: 2
-lastUpdated: 2026-11-26
+lastUpdated: 2026-11-30
 tags: [installation, guide, setup]
 relatedDocs: [requirements]
 ---
@@ -82,7 +82,8 @@ Choose **L** (Select boot loader). The choices depend on the boot mode:
 
 Choose **T** (Install lunar) and confirm. The installer creates the filesystems and installs the
 packages straight from the ISO, so no network connection is needed at this point. It only takes a few
-minutes.
+minutes. The last part of this step installs a precompiled kernel, so there's no separate kernel
+step.
 
 ## 6. Final Preparations
 
@@ -131,6 +132,9 @@ If there's no network after rebooting:
 - Test with `curl -sI https://github.com` (some virtual machines don't pass `ping`)
 
 ## Next Steps
+
+There's no default desktop: you start at a text console and build the one you want. See
+[Setting up a desktop](/docs/installation/desktop-environments).
 
 - Learn about [package management](/docs/package-management/lin-basics)
 - Explore [system administration](/docs/system-administration)
