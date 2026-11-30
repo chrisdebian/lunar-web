@@ -24,10 +24,10 @@ Day to day you use three commands, all part of the `lunar` module:
 ```bash
 lin package-name   # Install a package
 lunar update       # Fetch the latest moonbase and update everything that's out of date
-lvu expired        # List installed packages with a newer version in the moonbase
+lvu expired        # List installed packages that are older than your moonbase
 ```
 
-To rebuild one package from the moonbase you already have, run `lin -c package-name`. To rebuild every installed package, run `lunar rebuild`.
+To see what's out of date before updating, run `lin moonbase` (fetch the latest moonbase only), then `lvu expired`, then `lin package-name` for one package or `lunar renew` for all of them. To rebuild one package from the moonbase you already have, run `lin -c package-name`. To rebuild every installed package, run `lunar rebuild`.
 
 ## Core Components
 

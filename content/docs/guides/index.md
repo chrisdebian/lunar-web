@@ -68,9 +68,12 @@ Learn alternative installation techniques when standard methods won't work:
 5. Set up a desktop if you want one
 
 #### System Maintenance
-1. See what's out of date: `lvu expired`
-2. Update everything: `lunar update` (it fetches the moonbase first, then rebuilds what changed)
-3. Reboot if the kernel or a core library was updated
+1. Fetch the latest moonbase: `lin moonbase`
+2. See what's out of date: `lvu expired` (it compares your installed modules with the moonbase you have, so fetch it first)
+3. Update one module with `lin module-name`, or everything that's out of date with `lunar renew`
+4. Reboot if the kernel or a core library was updated
+
+If you don't need to see the list first, `lunar update` fetches the latest moonbase and starts updating right away.
 
 #### Adding New Software
 1. Search for package: `lvu search package-name`

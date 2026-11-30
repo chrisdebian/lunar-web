@@ -70,7 +70,7 @@ lin -g firefox
 lvu expired
 ```
 
-This lists every installed module with a newer version in moonbase: everything `lunar update` would rebuild.
+This lists every installed module with a newer version in the moonbase you have. Run `lin moonbase` first so it compares against the latest one; `lunar renew` then rebuilds exactly that list.
 
 ### Run long builds in screen or tmux
 
