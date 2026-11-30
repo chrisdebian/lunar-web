@@ -1,382 +1,280 @@
 ---
-title: "Desktop Environments"
-description: "Installing and configuring desktop environments and window managers on Lunar Linux"
+title: "Setting up a desktop"
+description: "Build a graphical desktop on Lunar Linux: the X server and video drivers, KDE Plasma, Xfce, i3 and dwm, sway on Wayland, a login screen, fonts, sound and everyday programs"
 category: "installation"
-tags: ["desktop", "xfce", "kde", "gnome", "window-manager", "gui"]
-lastUpdated: 2025-11-02
+tags: ["desktop", "xorg", "wayland", "kde", "xfce", "window-manager", "display-manager"]
+lastUpdated: 2026-11-30
 order: 4
 ---
 
-Once you have successfully completed the installation of the ISO and the post-install tasks described in `man lfirsttime`, what you are left with is a pretty minimal installation - this is deliberate!
+The installer gives you a text console and nothing more: Lunar has no default desktop. You build the
+one you want with `lin`, and only what you choose gets installed.
 
-Lunar Linux now gives you the power and the freedom to customize your system to your own specific needs.
+Before you start, finish the [installation guide](/docs/installation/installation-guide), including
+the first `lunar update`, and have a normal user account (the installer's **U** step, or
+`useradd -m` and `passwd`). Run `lin` and `systemctl` as root; start the desktop as your user.
 
-## Minimal Installation
+Everything here compiles from source, and a full desktop is a lot of code: Plasma and Firefox are
+especially long builds.
 
-After completing the base installation:
+## Pick a desktop
 
-- **For a lean, mean server:** You don't have to uninstall lots of things and hope you have closed potential security holes. You have a secure system on which to build. You probably don't need to read the rest of this article either.
+- **KDE Plasma**: a complete desktop. Version 6.8 runs on Wayland only.
+- **Xfce**: a lighter, traditional desktop on X.
+- **i3** or **dwm**: tiling window managers on X, for people who want little more than windows and
+  keyboard shortcuts.
+- **sway**: a tiling compositor in the style of i3, on Wayland.
 
-- **For a desktop environment or lightweight window manager:** You still have a little work to do.
+Xfce, i3, dwm and Enlightenment need the X server, so start with the next section. Plasma and sway
+bring their own Wayland compositor and don't use it; skip to their sections.
 
-## Tips for New Users
+## Install X
 
-If you have a "standard" hardware configuration and stick to the defaults, the installation of Lunar Linux should be straightforward and therefore appears deceptively simple. There are some things you can do to keep things running smoothly:
-
-- **Keep it simple**
-- **Take it one step at a time**
-- **Build a working system first**
-- **Add the bells and whistles later**
-
-### How Dependencies Work
-
-In Lunar, modules have explicit dependencies on things that are really needed, so installing 'a' will first install 'b' and 'c' for you. Some modules have explicit optional dependencies on nice-to-have features, so if 'd' isn't already installed you will be asked whether you want to install it too. Saying yes could mean installing all of those modules that 'd' depends on as well.
-
-In addition, each module's own configuration process may detect what is and isn't installed, and adapt itself accordingly.
-
-**Note:** You can preview what will be built and pre-answer the installation questions by using `lin -r --deps` before running the real `lin`.
-
-### When Things Go Wrong
-
-Usually all of this Just Works™, but sometimes a module fails to build. Sometimes dependencies have changed, or are missing, and you may need to install the missing module explicitly before trying again.
-
-**Troubleshooting steps:**
-
-1. **If it's an optional dependency:** Re-run with `lin -rc` and this time say yes, or maybe even no
-2. **If it can't download the source file:** Go to the website for that package and see if you can download it manually, then save it in `/var/spool/lunar`
-3. **If you have persistent download problems:** Run `lunar` and check whether changing the mirror site helps
-
-### Getting Help
-
-The ISO comes with:
-- `screen` for switching between virtual terminals
-- `lynx` - ASCII-based web browser
-- `irssi` and `ircii` - IRC clients
-
-You may be able to find sources and additional help yourself. If you have problems, please join the #lunar channel on IRC:
-
-```bash
-irssi -c irc.libera.chat     # /join #lunar
-```
-
-Maybe someone will be available in your timezone who can help you.
-
-## First Install X Explicitly
-
-Even though Lunar Linux isn't aimed at new Linux users and assumes that you have some idea what you are doing, many people installing for the first time forget to install X first.
-
-### Wait! Isn't X installed automatically? No? Why not?
-
-The reason is simple:
-- Adding the dependency tracking to all modules that might need to use X would be an awful lot of work
-- Would lead to a very dense dependency tree that would be hard to manage
-- Would affect all users, even if they wanted to run a lean, mean, headless server
-- As Lunar users are supposed to know what they are doing, you should also know that if you want to run graphical applications, you should first install the graphical environment
-
-### Installing X
-
-You don't need to install all of the X components one by one, although you are free to do so if you really want. Lunar Linux provides a profile module called **XOrg7** that is a sort of dummy module that doesn't do anything itself, but it depends on a lot of other modules. Installing a profile module therefore installs all of the modules that it depends on.
-
-To install a "standard" X environment:
+`XOrg7` is a profile: a module that installs nothing itself and depends on the X libraries,
+applications and fonts. It includes `xinit`, which provides `startx`.
 
 ```bash
 lin XOrg7
-lin additional_drivers...
 ```
 
-You can find the additional drivers under `/var/lib/lunar/moonbase/xorg7/drivers`, or run:
+When `lin` asks about `xf86-input-libinput`, say yes: it handles keyboards, mice and touchpads, and
+it's the recommended input driver. Optional dependencies you don't have yet default to no, so read
+the questions.
+
+### Video driver
+
+Install the driver for your graphics card. The X server itself (`xorg-server`) comes in with the
+input and video drivers.
+
+| Card                         | Module               |
+|------------------------------|----------------------|
+| AMD Radeon, GCN and newer    | `xf86-video-amdgpu`  |
+| Older AMD Radeon, before GCN | `xf86-video-ati`     |
+| Intel                        | `xf86-video-intel`   |
+| NVIDIA, open source driver   | `xf86-video-nouveau` |
+| NVIDIA, proprietary driver   | `NVIDIA`             |
 
 ```bash
-lvu section xorg7/drivers
+lin xf86-video-amdgpu
 ```
 
-However, this doesn't install all possible X applications. There are some, like `xterm`, `xhost`, and the desktop environments that you will need to install separately.
+- Modern Intel graphics usually run well on the modesetting driver built into the X server, without
+  `xf86-video-intel`. Install `xf86-video-intel` only if you have a reason to.
+- Module names are case-sensitive: the proprietary NVIDIA driver is `NVIDIA`, in capitals. It builds
+  a kernel module too. `NVIDIA-390xx` is the legacy driver for older cards; the moonbase still
+  has 390.141 from 2021.
 
-### Testing X
+The X server writes its log to `/var/log/Xorg.0.log`. Look there first when X won't start.
 
-At this point you can run `startx` to have a very basic session in the 'twm' window manager. You might now want to install an X-based web browser and IRC client before going further.
+## KDE Plasma
 
-## XFCE
+[Plasma](https://kde.org/plasma-desktop/) 6.8 is in the KDE moonbase. The `plasma` profile installs
+the desktop, its settings, KWin and the Plasma Login Manager:
 
-[Xfce](http://www.xfce.org) is a lightweight desktop environment for various *NIX systems.
+```bash
+lin plasma
+```
 
-In the past, many of the Lunar developers were also Xfce developers, so Xfce has traditionally been the best integrated into Lunar Linux. You can install all of the components one by one, or you can install the "standard" environment in one go using the xfce4 profile module:
+The profile doesn't include a terminal or a file manager. Add Konsole and Dolphin, or the whole
+`kde-applications` profile, which is large:
+
+```bash
+lin konsole dolphin
+lin kde-applications
+```
+
+**Start it from the console.** Plasma 6.8 has no X11 session: it runs on Wayland, and X11 programs
+run through Xwayland (KWin depends on `xwayland`). Log in as your user on a text console and run:
+
+```bash
+startplasma-wayland
+```
+
+**Start it with a login screen.** The Plasma Login Manager comes with the profile. See
+[Log in graphically](/docs/installation/desktop-environments#log-in-graphically).
+
+## Xfce
+
+[Xfce](https://www.xfce.org/) 4.20 is in the Xfce moonbase. Install X first, then the `xfce4`
+profile. Say yes when it offers `thunar` (the file manager) and `xfce4-terminal`, or install them
+afterwards:
 
 ```bash
 lin xfce4
+lin thunar xfce4-terminal
 ```
 
-### Why Choose XFCE?
-
-- Lightweight and fast
-- Traditional desktop paradigm
-- Highly configurable
-- Good hardware support
-- Well-maintained in Lunar
-- Modular architecture
-
-### Starting XFCE
-
-After installation, you can start XFCE by adding to your `~/.xinitrc`:
+**Start it from the console.** Log in as your user and run:
 
 ```bash
-exec startxfce4
+startxfce4
 ```
 
-Then run:
+`startxfce4` starts the X server itself.
+
+**Start it with a login screen.** Use LightDM or SDDM: see
+[Log in graphically](/docs/installation/desktop-environments#log-in-graphically).
+
+## Other desktops
+
+**Enlightenment** is in the EFL moonbase: `lin enlightenment` installs it together with `efl`, the
+libraries it's built on. It runs on X: put `exec enlightenment_start` in `~/.xinitrc` and run
+`startx`.
+
+**GNOME** is stuck at 3.38 in the GNOME moonbase and isn't currently maintained.
+
+## Window managers
+
+A window manager gives you windows, workspaces and keyboard shortcuts, and nothing else: you pick the
+launcher, notifications and lock screen yourself. Both of these run on X, so install X first.
+
+**i3** is a tiling window manager configured with a plain text file:
 
 ```bash
+lin i3
+```
+
+Type `lin i3`. Don't use the `%I3` alias: it prefers `i3-gaps`, which is older. When `lin` asks
+about `i3status` (the status bar) and `i3lock` (the screen locker), say yes. On first start i3 offers
+to write a config file to `~/.config/i3/config` and asks which modifier key to use.
+
+**dwm** from [suckless.org](https://dwm.suckless.org/) is a small dynamic window manager. It's
+configured at compile time, in its `config.h`:
+
+```bash
+lin dwm
+```
+
+`lin` offers `dmenu` (a launcher) and `st` (a terminal) as optional dependencies.
+
+Useful companions for either:
+
+- `rofi`: an application launcher and window switcher
+- `dunst`: desktop notifications
+- `i3lock`: a screen locker, which works with dwm too
+
+**Start it.** Put the window manager in `~/.xinitrc`, then run `startx` as your user:
+
+```bash
+echo 'exec i3' > ~/.xinitrc
 startx
 ```
 
-## KDE
+For dwm, write `exec dwm` instead.
 
-[KDE](http://www.kde.org) has one Lunar developer who is actively following the official releases, and therefore updates to the KDE modules in Lunar usually occur within a few days of the official release.
+## Wayland
 
-You can install the "standard" environment using the kde4 profile module:
+Wayland replaces the X server: the compositor draws the screen and handles input itself. Programs that
+only speak X11 run through Xwayland. You don't need `XOrg7` or a `xf86-video-*` driver for a Wayland
+session.
 
-```bash
-lin kde4
-```
-
-### Why Choose KDE?
-
-- Full-featured desktop environment
-- Integrated applications
-- Modern interface
-- Extensive configuration options
-- Active development
-- Well-supported in Lunar
-
-### Starting KDE
-
-After installation, you can start KDE by adding to your `~/.xinitrc`:
+**sway** is an i3-compatible compositor:
 
 ```bash
-exec startkde
+lin sway swaybg swayidle swaylock foot xwayland
 ```
 
-Then run:
+Log in as your user on a text console and run:
 
 ```bash
-startx
+sway
 ```
 
-## GNOME
+sway gets access to the screen and input devices through systemd-logind, which starts with every
+console login, so you don't need to run the `seatd` daemon. The default config
+(`/etc/sway/config`; copy it to `~/.config/sway/config` to change it) opens `foot` with Super+Enter,
+the `wmenu` launcher with Super+d (`lin wmenu`) and exits with Super+Shift+e.
 
-[GNOME](http://www.gnome.org) is not so popular with the Lunar developers and as a result it is not as up-to-date as Xfce and KDE. In fact, we could really use some help!
+**Plasma** runs on Wayland too: see [KDE Plasma](/docs/installation/desktop-environments#kde-plasma).
 
-You can install the "standard" environment using the gnome2 profile module but be prepared to give it a helping hand:
+**Weston** (`lin weston`) is the reference Wayland compositor, useful for testing.
+
+## Log in graphically
+
+A display manager shows a login screen at boot and starts the desktop you choose. Install one, enable
+its service and boot into the graphical target:
+
+| Display manager      | Module                 | Service               | Good for                                 |
+|----------------------|------------------------|-----------------------|------------------------------------------|
+| Plasma Login Manager | `plasma-login-manager` | `plasmalogin.service` | Plasma (comes with the `plasma` profile) |
+| SDDM                 | `sddm`                 | `sddm.service`        | Any desktop                              |
+| LightDM              | `lightdm`              | `lightdm.service`     | Xfce and other X desktops                |
+
+For Plasma:
 
 ```bash
-lin gnome2
+systemctl enable plasmalogin.service
+systemctl set-default graphical.target
 ```
 
-### Why Choose GNOME?
-
-- Modern interface design
-- Good accessibility features
-- Integrated with many Linux applications
-- Simple and clean design philosophy
-
-**Note:** GNOME support in Lunar could use community contributions. If you're interested in helping maintain GNOME modules, please reach out to the development team.
-
-### Starting GNOME
-
-After installation, you can start GNOME by adding to your `~/.xinitrc`:
+For SDDM:
 
 ```bash
-exec gnome-session
+lin sddm
+systemctl enable sddm.service
+systemctl set-default graphical.target
 ```
 
-Then run:
+SDDM draws its own login screen with X by default, so install X first.
+
+For LightDM, install a greeter (the login screen itself) as well:
 
 ```bash
-startx
+lin lightdm lightdm-gtk-greeter
 ```
 
-## Lightweight Window Managers
-
-As well as the "big three" above, Lunar Linux also provides modules for several lightweight window managers, although these are not guaranteed to be up-to-date.
-
-You can find many of them under `/var/lib/lunar/moonbase/x11-wm` or by using:
+Then tell LightDM to use it: in `/etc/lightdm/lightdm.conf`, under `[Seat:*]`, set
+`greeter-session=lightdm-gtk-greeter`. Enable it:
 
 ```bash
-lvu section x11-wm
+systemctl enable lightdm.service
+systemctl set-default graphical.target
 ```
 
-### Popular Lightweight Window Managers
+Enable only one display manager. To switch, `systemctl disable` the old one first. The
+`plasma-login-manager` and `sddm` modules ask "Enable graphical target on boot?" and run
+`systemctl set-default graphical.target` for you if you say yes. Reboot to see the login screen.
 
-Some popular choices include:
+## Fonts
 
-- **fluxbox** - Lightweight and highly configurable
-- **openbox** - Minimalist and standards-compliant
-- **i3** - Tiling window manager
-- **awesome** - Dynamic tiling window manager
-- **dwm** - Dynamic window manager from suckless.org
-- **windowmaker** - NeXTSTEP-like window manager
-
-### Why Choose a Lightweight Window Manager?
-
-- **Performance** - Minimal resource usage
-- **Simplicity** - No bloat, just window management
-- **Customization** - Complete control over behavior
-- **Learning** - Better understanding of X11
-- **Older hardware** - Works great on limited resources
-
-### Community Contributions
-
-Some of these come from module submissions by Lunar users. If you have a favorite window manager that's not in the moonbase, consider contributing it!
-
-### Cutting-Edge Developments
-
-Note that some cutting-edge developments can also be found in the **zbeta** section of the Moonbase but are not guaranteed to be stable.
-
-## Display Managers
-
-You may also want to install a display manager (login screen):
-
-### GDM (GNOME Display Manager)
+The fonts that come with X are mostly old bitmap fonts. These cover most websites and documents:
 
 ```bash
-lin gdm
+lin dejavu-ttf liberation-fonts noto-fonts
 ```
 
-### KDM (KDE Display Manager)
+## Sound
+
+PipeWire handles sound, with WirePlumber as its session manager:
 
 ```bash
-lin kdm
+lin pipewire wireplumber
 ```
 
-### LightDM
+Say yes to systemd support when `lin` asks; that installs the user services. Then, as your user (not
+root), enable them:
 
 ```bash
-lin lightdm
+systemctl --user enable --now pipewire.socket pipewire-pulse.socket wireplumber.service
 ```
 
-### Starting with Display Manager
+`pipewire-pulse` lets programs written for PulseAudio play through PipeWire.
 
-To start your display manager at boot, you'll need to configure your init system to run it automatically. Consult the documentation for your specific display manager.
-
-## Additional Applications
-
-After installing your desktop environment, you'll likely want to install additional applications:
-
-### Web Browsers
+## Everyday programs
 
 ```bash
-lin firefox    # Mozilla Firefox
-lin chromium   # Chromium browser
-lin opera      # Opera browser
+lin firefox          # Firefox, built from source
+lin firefox-bin      # or Mozilla's prebuilt Firefox, without the long compile
+lin mpv vlc          # video players
+lin libreoffice-bin  # LibreOffice, prebuilt
 ```
 
-### Office Applications
+To see what else exists, browse the [module browser](/modules), or find a module's section with
+`lvu where` and list the rest of it:
 
 ```bash
-lin libreoffice    # Full office suite
+lvu where i3
+lvu section <section>
 ```
 
-### Media Players
-
-```bash
-lin vlc            # VLC media player
-lin mplayer        # MPlayer
-```
-
-### Image Editors
-
-```bash
-lin gimp           # GNU Image Manipulation Program
-lin inkscape       # Vector graphics editor
-```
-
-## Configuration Tips
-
-### .xinitrc File
-
-Create a `~/.xinitrc` file to customize your X session:
-
-```bash
-#!/bin/sh
-
-# Start some common applications
-xterm &
-xclock &
-
-# Start your window manager or desktop environment
-exec startxfce4
-```
-
-Make it executable:
-
-```bash
-chmod +x ~/.xinitrc
-```
-
-### Session Management
-
-For more complex session management, consider using:
-- `~/.xsession` for display manager sessions
-- `~/.config/autostart/` for XDG-compliant autostart
-
-### Multiple Desktop Environments
-
-You can install multiple desktop environments and choose between them at the display manager login screen, or by changing your `~/.xinitrc` file.
-
-## Troubleshooting
-
-### X Won't Start
-
-1. Check `/var/log/Xorg.0.log` for errors
-2. Verify video drivers are installed: `lin xorg-video-<your-card>`
-3. Try running `X -configure` to generate a basic config
-
-### Missing Fonts
-
-```bash
-lin dejavu-fonts-ttf
-lin liberation-fonts-ttf
-```
-
-### No Sound
-
-```bash
-lin alsa-utils
-alsaconf    # Configure ALSA
-alsamixer   # Adjust volumes
-```
-
-### Hardware Acceleration Not Working
-
-Install appropriate drivers for your GPU:
-
-```bash
-# For NVIDIA
-lin nvidia
-
-# For AMD
-lin xorg-video-ati
-
-# For Intel
-lin xorg-video-intel
-```
-
-## Next Steps
-
-Once you have your desktop environment up and running:
-
-1. Configure your system preferences
-2. Install your favorite applications
-3. Customize themes and appearance
-4. Set up your development environment
-5. Explore the moonbase for more software
-
-## Getting Help
-
-If you run into problems:
-- Check the [FAQ](/docs/faq)
-- Join #lunar on irc.libera.chat
-- Search the mailing list archives
-- Read the documentation for your specific desktop environment
-
-Have Phun!!
+If you get stuck, ask in [#lunar on Libera.Chat](https://web.libera.chat/#lunar).
