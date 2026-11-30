@@ -3,7 +3,7 @@ title: "Module Submission"
 description: "How to update a module and submit new or updated modules to the official Lunar Linux moonbase"
 category: "development"
 tags: ["modules", "submission", "contributing", "moonbase"]
-lastUpdated: 2026-11-22
+lastUpdated: 2026-11-30
 order: 3
 ---
 
@@ -15,7 +15,7 @@ To report a problem:
 
 - open an issue on the module's moonbase repository on [GitHub](https://github.com/lunar-linux) (see [Find the Repository](#_1-find-the-repository))
 - ask in [#lunar](https://web.libera.chat/#lunar) on [Libera.Chat](https://libera.chat/)
-- write to the [Lunar mailing lists](http://lists.lunar-linux.org/cgi-bin/mailman/listinfo)
+- write to the [Lunar mailing lists](https://lists.lunar-linux.org/postorius/lists/)
 
 To fix it yourself, update the module as described below, or write a new one with [Writing Modules](/docs/development/module-writing). Then share it: other people probably want the same module, and may improve it further.
 
@@ -170,7 +170,7 @@ Fix whatever the checks report by pushing more commits to the same branch. A dev
 
 ## Getting Help
 
-Ask in [#lunar](https://web.libera.chat/#lunar) on Libera.Chat or on the [mailing lists](http://lists.lunar-linux.org/cgi-bin/mailman/listinfo). When you're unsure how to do something in a module, find a module that builds the same way and see how it does it.
+Ask in [#lunar](https://web.libera.chat/#lunar) on Libera.Chat or on the [mailing lists](https://lists.lunar-linux.org/postorius/lists/). When you're unsure how to do something in a module, find a module that builds the same way and see how it does it.
 
 ## Related Topics
 

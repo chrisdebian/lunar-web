@@ -1,11 +1,15 @@
 ---
-title: "Complete Installation Guide (1.6.5)"
-description: "Comprehensive step-by-step guide for installing Lunar Linux 1.6.5 from ISO"
+title: "Lunar Linux Installation Guide (Version 1.6.5)"
+description: "Historical installation guide for the Lunar Linux 1.6.5 ISO (Archived)"
 category: "installation"
-tags: ["installation", "iso", "guide", "1.6.5"]
-lastUpdated: 2025-11-02
-order: 3
+tags: ["installation", "archived", "historical", "1.6.5"]
+archived: true
+order: 2
 ---
+
+**Status:** This is the 2010 guide for the 1.6.5 ISO, kept for historical reference. It describes LILO, GRUB legacy and 2.6 kernels, none of which the current installer uses.
+
+**Current users should refer to:** [Installation Guide](/docs/installation/installation-guide)
 
 Lunar Linux is a revolutionary Linux distribution that is built entirely by compiling source code using your own custom optimizations. This guide will walk you through the complete installation process.
 
@@ -30,8 +34,6 @@ The installer allows you to do pretty much everything you want to do with your s
 ## Getting the ISO
 
 The primary site for retrieving the ISO is [lunar-linux.org](https://www.lunar-linux.org/lunar/daily/).
-
-As of this writing, the current version of the Lunar ISO is version 1.8.0, codename Mare Nubium (2025-2026). (Check the main site for the actual latest version!)
 
 Locate and retrieve the file:
 - `lunar-1.6.5-rc1-i686.iso.bz2` for 32-bit systems
@@ -514,7 +516,7 @@ Have Phun!!
 
 ---
 
-*Copyleft 2004-2010 [The Lunar Penguin Team](http://lunar-linux.org/)*
+*Copyleft 2004-2010 [The Lunar Penguin Team](https://www.lunar-linux.org/)*
 
 *Lunar Installation Manual by Drew Swayze (drew AT lunar-linux DOT org)*
 

@@ -7,7 +7,7 @@ author: "wdp"
 
 A few days ago we had a little discussion on IRC how to handle renamed modules (once again). Due to the renamed KDE modules a few users had a broken Box because Lunar Linux isn’t keeping track of renamed modules – So, if a module gets renamed it looks like the module got removed and nobody knows how the new module might be called, except he’s searching for that. That leads to a lot of missing modules after an update.
 
-zbiggy suggested the use of a table to keep track of such modules, his idea got rejected, tho. To read more about his initial idea/implementation [take a look at this mail](http://lists.lunar-linux.org/pipermail/lunar-dev/2011-August/007323.html).
+zbiggy suggested the use of a table to keep track of such modules, his idea got rejected, tho.
 
 However, we still need a solution to handle renamed modules better than we do currently, so I came up with the following snippets:
 

@@ -9,7 +9,7 @@ order: 1
 
 **Status:** This document is archived and provided for historical reference only.
 
-**Current users should refer to:** [Complete Installation Guide](/docs/installation/complete-install-guide)
+**Current users should refer to:** [Installation Guide](/docs/installation/installation-guide)
 
 ---
 
@@ -21,7 +21,7 @@ For support, visit `#lunar` on `irc.libera.chat`.
 
 ## Getting the ISO
 
-The primary site for retrieving ISOs is [lunar-linux.org](http://www.lunar-linux.org/). As of this writing, version 1.5.0 was the current release.
+The primary site for retrieving ISOs is [lunar-linux.org](https://www.lunar-linux.org/). As of this writing, version 1.5.0 was the current release.
 
 **Note:** This ISO uses devfs for device management. A static device version was also available at the time.
 
@@ -246,13 +246,13 @@ This guide represents the state of Lunar Linux installation circa 2004-2005. Mod
 
 - Kernel 2.6+ is now standard (2.4 is obsolete)
 - udev has replaced devfs
-- GCC 4.x+ is current (GCC 3.x is obsolete)
+- GCC 3.x is long obsolete; Lunar now builds with current GCC releases
 - More automated hardware detection
 - Updated package management tools
 
 ## See Also
 
-- [Current Installation Guide](/docs/installation/complete-install-guide)
+- [Current Installation Guide](/docs/installation/installation-guide)
 - [Desktop Environments](/docs/installation/desktop-environments)
 - [Advanced Installation Methods](/docs/installation/advanced/)
 
