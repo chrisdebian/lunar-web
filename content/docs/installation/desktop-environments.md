@@ -64,7 +64,8 @@ lin xf86-video-amdgpu
   a kernel module too. `NVIDIA-390xx` is the legacy driver for older cards; the moonbase still
   has 390.141 from 2021.
 
-The X server writes its log to `/var/log/Xorg.0.log`. Look there first when X won't start.
+When X won't start, look at its log first: `~/.local/share/xorg/Xorg.0.log` when you started it
+as your user with `startx`, or `/var/log/Xorg.0.log` when it runs as root.
 
 ## KDE Plasma
 
