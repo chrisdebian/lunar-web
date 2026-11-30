@@ -84,7 +84,7 @@ Ways to contribute without coding:
 
 1. **Documentation:** Improve guides and tutorials
 2. **Testing:** Report bugs and test new features
-3. **Support:** Help others in IRC and forums
+3. **Support:** Help others in #lunar and on the mailing list
 4. **Reports:** Share your experiences
 5. **Translation:** Help translate documentation
 
