@@ -46,7 +46,7 @@ The first line reads `++ Mark Compile start` and the last `++ Mark Compile stop`
 
 ### Use every core
 
-Open the `lunar` menu, go to **Optimize Architecture**, then **GNU make**, and enter the number of parallel make jobs. Your core count is a good start; `nproc` prints it.
+Run `lunar optimize` (or open the `lunar` menu and go to **Option Menu**, **Optimize Architecture**), choose **GNU make - linker**, and enter the number of parallel make jobs. Your core count is a good start; `nproc` prints it.
 
 ### Cache compiler results
 
@@ -54,7 +54,7 @@ Open the `lunar` menu, go to **Optimize Architecture**, then **GNU make**, and e
 lin ccache
 ```
 
-Once ccache is installed, Lunar uses it automatically. Rebuilding a module you've built before (after changing an option, say) reuses whatever hasn't changed. You can turn it off in the `lunar` menu under **Optimize Architecture**, **Compiler Cache**.
+Once ccache is installed, Lunar uses it automatically. Rebuilding a module you've built before (after changing an option, say) reuses whatever hasn't changed. You can turn it off under **Compiler Cache** in `lunar optimize`.
 
 ### Answer the questions and download first
 

@@ -3,7 +3,7 @@ title: "System Requirements"
 description: "Hardware and software requirements for installing Lunar Linux"
 category: "installation"
 order: 1
-lastUpdated: 2025-11-02
+lastUpdated: 2026-11-30
 tags: [installation, requirements, hardware]
 seeAlso:
   - title: "Installation Guide"
@@ -35,12 +35,13 @@ Before installing Lunar Linux, ensure your system meets these requirements.
 ## Software Requirements
 
 ### Installation Media
-- Bootable USB drive (recommended: 2 GB or larger)
-- Or CD/DVD drive for ISO installation
+- A USB stick of 4 GB or larger: the ISO is about 2.1 GB, so a 2 GB stick is too small
+- Or a virtual machine that boots the ISO directly
 
 ### Internet Connection
-- Required for downloading packages during installation
-- Recommended: Broadband connection for faster downloads
+- Not needed during installation: the installer copies everything from the ISO
+- Needed afterwards, to update the moonbase and download sources (`lunar update`, `lin`)
+- A broadband connection helps: Lunar downloads the source of everything it builds
 
 ## Supported Architectures
 

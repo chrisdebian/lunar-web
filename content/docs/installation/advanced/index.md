@@ -153,7 +153,7 @@ Before relying on an advanced installation:
 
 ### Official Documentation
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [FAQ](/docs/faq)
 - [Desktop Environments](/docs/installation/desktop-environments)
 

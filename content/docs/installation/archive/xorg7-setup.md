@@ -1,10 +1,15 @@
 ---
-title: "XOrg 7 Setup Guide"
-description: "Installing and configuring XOrg 7.x on Lunar Linux"
+title: "XOrg 7 Setup Guide (2006)"
+description: "The 2006 guide to moving Lunar Linux to the modular XOrg 7 (Archived)"
 category: "installation"
-tags: ["xorg", "x11", "graphics", "nvidia", "installation"]
-order: 10
+tags: ["xorg", "x11", "archived", "historical"]
+archived: true
+order: 3
 ---
+
+**Status:** This guide dates from Lunar's move to the modular XOrg 7 in 2006 and is kept for historical reference. It predates systemd, libinput and Wayland.
+
+**Current users should refer to:** [Setting up a desktop](/docs/installation/desktop-environments)
 
 This guide covers installing and configuring XOrg 7.x, the modular X Window System, on Lunar Linux. All commands require root privileges.
 
@@ -80,10 +85,10 @@ Failure to rebuild will result in X server failure or fallback to the nouveau dr
 
 ### Installation Prefix
 
-XOrg 7 installs to `/usr` by default, following the [Filesystem Hierarchy Standard](http://www.pathname.com/fhs). This aligns with major Linux distributions:
+XOrg 7 installs to `/usr` by default, following the [Filesystem Hierarchy Standard](https://www.pathname.com/fhs). This aligns with major Linux distributions:
 
-- [Debian](http://lists.debian.org/debian-devel-announce/2006/04/msg00010.html)
-- [Arch Linux](http://wiki.archlinux.org/index.php/Xorg7)
+- [Debian](https://lists.debian.org/debian-devel-announce/2006/04/msg00010.html)
+- [Arch Linux](https://wiki.archlinux.org/index.php/Xorg7)
 - Gentoo: HOWTO Modular Xorg (gentoo-wiki.com, no longer available)
 
 ### Custom Installation Prefix
@@ -288,7 +293,7 @@ EndSection
 
 ## See Also
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [Desktop Environments](/docs/installation/desktop-environments)
 - [Module Basics](/docs/package-management/lin-basics)
 - XOrg Documentation: [https://www.x.org/wiki/](https://www.x.org/wiki/)

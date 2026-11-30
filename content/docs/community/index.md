@@ -40,17 +40,13 @@ lin irssi    # or weechat, hexchat, etc.
 
 ### Mailing Lists
 
-Subscribe to mailing lists for announcements and discussions:
+For questions and discussion that don't need an answer right away:
 
-- **lunar-general:** General discussion and announcements
-- **lunar-dev:** Development discussions
-- **lunar-commits:** Code commit notifications
+- **lunar:** general discussion and announcements ([subscribe](https://lists.lunar-linux.org/postorius/lists/lunar.lunar-linux.org/), [archive](https://lists.lunar-linux.org/hyperkitty/list/lunar@lunar-linux.org/))
+- **lunar-bugs:** bug reports ([subscribe](https://lists.lunar-linux.org/postorius/lists/lunar-bugs.lunar-linux.org/), [archive](https://lists.lunar-linux.org/hyperkitty/list/lunar-bugs@lunar-linux.org/))
+- **lunar-commits:** commit notifications ([subscribe](https://lists.lunar-linux.org/postorius/lists/lunar-commits.lunar-linux.org/), [archive](https://lists.lunar-linux.org/hyperkitty/list/lunar-commits@lunar-linux.org/))
 
-Visit [lunar-linux.org](http://lunar-linux.org/) for subscription information.
-
-### Forums and Discussion
-
-Check the Lunar Linux website for community forums and discussion boards.
+All lists are on [lists.lunar-linux.org](https://lists.lunar-linux.org/postorius/lists/).
 
 ## User Contributions
 
@@ -187,7 +183,7 @@ Your contributions, large or small, make Lunar better for everyone.
 
 ## Community History
 
-Lunar Linux has been community-driven since its inception. Key milestones and contributors are documented in project history, preserving the knowledge and effort of community members over the years.
+Lunar Linux has been community-driven since its inception. The [history page](/history) tells the story, from the first release to today.
 
 ## Stay Connected
 
@@ -197,14 +193,6 @@ Lunar Linux has been community-driven since its inception. Key milestones and co
 - **IRC:** Daily activity and support
 - **Website:** News and release information
 - **Git repositories:** Development activity
-
-### Social Presence
-
-Check the Lunar Linux website for:
-
-- Twitter/Mastodon accounts
-- Reddit communities
-- Other social media presence
 
 ## Supporting Lunar
 

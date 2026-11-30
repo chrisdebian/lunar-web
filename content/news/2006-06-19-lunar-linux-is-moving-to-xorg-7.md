@@ -11,7 +11,7 @@ I've just released the xorg-7.0 tree in the zbeta section of moonbase.
 
 Many of you know Moe and me have been working on this first release for X11R7 for quite a long time.
 
-Before you type in `lin XOrg7`, I'd like to point you to the documentation page in the [lunar-linux wiki .](/docs/installation/xorg-setup)
+Before you type in `lin XOrg7`, I'd like to point you to the documentation page in the [lunar-linux wiki .](/docs/installation/archive/xorg7-setup)
 
 Read that page before you install XOrg7 on top of XOrg. If you do not follow those instructions... you're on your own
 

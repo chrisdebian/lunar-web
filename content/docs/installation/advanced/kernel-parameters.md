@@ -242,9 +242,9 @@ While this guide focuses on device management, other useful boot parameters incl
 
 ## See Also
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [Software RAID Installation](/docs/installation/advanced/software-raid)
-- [Building a Custom Kernel](/docs/installation/complete-install-guide#building-your-customized-linux-kernel)
+- [Building a Custom Kernel](/docs/installation/archive/installation-1.6.5#building-your-customized-linux-kernel)
 - `man bootparam`
 - [Linux Kernel Parameters List](https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html)
 
