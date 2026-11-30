@@ -218,7 +218,7 @@ Build failures offline are the same as online. Check:
 
 ## See Also
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [Installing Without CD](/docs/installation/advanced/no-cd-installation)
 - [Package Management Basics](/docs/package-management/lin-basics)
 - [Moonbase Overview](/docs/package-management/moonbase)

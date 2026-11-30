@@ -13,15 +13,14 @@ This section contains practical guides and tutorials for specific tasks in Lunar
 
 Learn alternative installation techniques when standard methods won't work:
 
-- [Installing Without a CD Drive](/docs/installation/advanced/no-cd-installation) - Boot from USB or hard disk partition
-- [Installing Without Network Access](/docs/installation/advanced/no-network-installation) - Offline installation strategies
-- [Software RAID Installation](/docs/installation/advanced/software-raid) - Install Lunar on RAID arrays
-- [Kernel Command Line Parameters](/docs/installation/advanced/kernel-parameters) - Configure device management via bootloader
+- [Writing the ISO to USB](/docs/installation/advanced/no-cd-installation) - Make a bootable USB stick from the ISO
+- [Installing Without Network Access](/docs/installation/advanced/no-network-installation) - Get a moonbase and sources onto an offline machine
+- [Software RAID](/docs/installation/advanced/software-raid) - Install Lunar on an mdadm RAID array
+- [Boot Parameters](/docs/installation/advanced/kernel-parameters) - Pass options to the kernel with GRUB or systemd-boot
 
 ### System Configuration
 
-- [XOrg 7 Setup Guide](/docs/installation/xorg-setup) - Installing and configuring the X Window System
-- [Desktop Environments](/docs/installation/desktop-environments) - Choose and install desktop environments
+- [Setting up a desktop](/docs/installation/desktop-environments) - X, drivers, desktops, Wayland and display managers
 
 ## Understanding Lunar
 
@@ -62,19 +61,19 @@ Learn alternative installation techniques when standard methods won't work:
 ### Common Workflows
 
 #### Fresh Installation
-1. Download and verify ISO
-2. Boot from CD/USB
-3. Follow the installer wizard
-4. Install kernel and bootloader
-5. First boot and system update
-6. Install desktop environment
+1. Download the ISO and check its checksum
+2. Write it to a USB stick, or boot it in a virtual machine
+3. Follow the installer's menu (it installs the kernel and boot loader for you)
+4. After the first boot, update: `lunar update`
+5. Set up a desktop if you want one
 
 #### System Maintenance
-1. Update moonbase: `lin moonbase`
-2. Check for updates: `lunar update`
-3. Apply updates: `lunar update` (confirm)
-4. Rebuild kernel if needed
-5. Reboot if kernel or critical libraries updated
+1. Fetch the latest moonbase: `lin moonbase`
+2. See what's out of date: `lvu expired` (it compares your installed modules with the moonbase you have, so fetch it first)
+3. Update one module with `lin module-name`, or everything that's out of date with `lunar renew`
+4. Reboot if the kernel or a core library was updated
+
+If you don't need to see the list first, `lunar update` fetches the latest moonbase and starts updating right away.
 
 #### Adding New Software
 1. Search for package: `lvu search package-name`
@@ -86,13 +85,12 @@ Learn alternative installation techniques when standard methods won't work:
 
 ### Official Resources
 
-- [Lunar Linux Website](http://lunar-linux.org/)
-- [Mailing Lists](http://lists.lunar-linux.org/cgi-bin/mailman/listinfo)
+- [Mailing Lists](https://lists.lunar-linux.org/postorius/lists/)
 - [IRC Channel: #lunar on Libera.Chat](https://web.libera.chat/#lunar)
 
 ### Third-Party Guides
 
-Many community members have written additional guides and tutorials. Check the Lunar forums and wiki for more specialized content.
+Older Lunar guides around the web often predate systemd and the current installer, so check their commands against these docs before you follow them.
 
 ## Contributing Guides
 
@@ -123,6 +121,6 @@ Some guides reference older Lunar versions or deprecated features. When you enco
 
 ## See Also
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [FAQ](/docs/faq)
 - [Contributing to Lunar](/docs/contributing)

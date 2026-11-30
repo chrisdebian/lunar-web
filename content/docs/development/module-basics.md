@@ -3,7 +3,7 @@ title: "Module Basics"
 description: "Understanding the structure and files that make up a Lunar Linux module"
 category: "development"
 tags: ["modules", "development", "BUILD", "DETAILS", "DEPENDS", "CATALYST"]
-lastUpdated: 2026-11-22
+lastUpdated: 2026-11-30
 order: 1
 ---
 
@@ -473,6 +473,7 @@ Without a BUILD file Lunar runs `default_build`, which picks a build by the `TYP
 | `python3` | `python3 setup.py build` and `install`, for projects that still ship a `setup.py` |
 | `perl`    | `Makefile.PL` or `Build.PL`                                                       |
 | `game`    | autotools, installing into `/usr/games` and `/usr/share/games`                    |
+| `cpan`    | Perl's `cpan` installs a `cpan://` SOURCE_URL (no module in the moonbase uses it) |
 
 The autotools build (`default_gnu_build`) first calls `default_config`, which runs:
 

@@ -188,6 +188,6 @@ Always verify your downloaded ISO using checksums before attempting installation
 
 ## See Also
 
-- [Complete Installation Guide](/docs/installation/complete-install-guide)
+- [Installation Guide](/docs/installation/installation-guide)
 - [Installation Without Network](/docs/installation/advanced/no-network-installation)
 - [Software RAID Setup](/docs/installation/advanced/software-raid)
