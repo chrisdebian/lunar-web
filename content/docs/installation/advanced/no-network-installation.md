@@ -1,224 +1,102 @@
 ---
 title: "Installing Without Network Access"
-description: "How to install and update Lunar Linux without a fast or available network connection"
+description: "Install Lunar on a computer with no network, then bring the moonbase and sources over on a USB stick"
 category: "installation"
 tags: ["installation", "advanced", "offline", "network"]
 order: 2
+lastUpdated: 2026-11-30
 ---
 
-This guide explains how to install and maintain Lunar Linux when you don't have access to a fast network connection or any network at all. While more complex than a standard network-based installation, it's entirely feasible with proper planning.
+The installer needs no network: it copies the whole base system from the ISO. You can install Lunar
+on a computer that is offline by following the [installation guide](/docs/installation/installation-guide)
+as usual.
 
-## Overview
+What the offline system lacks afterwards is what Lunar normally downloads:
 
-The basic strategy involves:
+- **A fresh moonbase.** The moonbase is the list of modules, with the version and checksum of each
+  one's source. The installed system has the moonbase from the day the ISO was built.
+- **Sources.** Lunar compiles every module from source, and the ISO carries no source files. `lin`
+  looks for them in `/var/spool/lunar` before it tries to download anything.
 
-1. Download all necessary files when you have network access
-2. Transfer files to your target system via CD-ROM or USB
-3. Install Lunar from the ISO normally
-4. Install the pre-downloaded sources and moonbase
-5. Build your system from the cached sources
+You bring both over from a Lunar system that has network access: another computer, or a virtual
+machine running Lunar. The commands below run as root.
 
-## Prerequisites
+## On the system with network access
 
-Before starting, you'll need access to a system with good internet connectivity to download:
+1. Fetch a fresh moonbase:
 
-- The Lunar ISO
-- A moonbase tarball snapshot
-- The complete list of source URLs
-- All source packages listed in the URL file
+   ```bash
+   lin moonbase
+   ```
 
-## Step 1: Download Required Files
+   This keeps the downloaded archive as `/var/spool/lunar/moonbase.tar.bz2`.
 
-When you have network access, download these files at the same time:
+2. Download the sources of the modules you want to install:
 
-1. **Lunar ISO:** Get the latest installation ISO
-2. **Moonbase tarball:** Download from [http://lunar-linux.org/lunar/moonbase.tar.bz2](http://lunar-linux.org/lunar/moonbase.tar.bz2)
-3. **Source URL list:** Download from [http://download.lunar-linux.org/lunar/mirror-urls.txt](http://download.lunar-linux.org/lunar/mirror-urls.txt)
+   ```bash
+   lget nano openssh
+   ```
 
-**Important:** Download the moonbase tarball and mirror-urls.txt at the same time to ensure they're synchronized. If these files are out of sync, some packages may fail to build.
+   `lget` fetches only the modules you name, not their dependencies, so name those too. To download
+   the source of every module in the moonbase instead (a lot of data), run:
 
-## Step 2: Download All Source Packages
+   ```bash
+   lget --all
+   ```
 
-After downloading the URL list, download all sources referenced in `mirror-urls.txt`. This will require approximately 5-8 CD-ROMs or a large USB drive.
+   The sources land in `/var/spool/lunar`, next to the moonbase archive.
 
-**Using wget to download all sources:**
+3. Copy that folder to a USB stick or disk, here mounted on `/mnt`:
 
-```bash
-for URL in $(cat mirror-urls.txt); do
-    wget -c $URL
-done
-```
+   ```bash
+   cp -r /var/spool/lunar /mnt/
+   ```
 
-The `-c` flag allows wget to resume interrupted downloads, which is helpful for large downloads.
+The moonbase and the sources now match: each source has the version and checksum that this
+moonbase expects. Copy them together, and fetch them again together next time.
 
-**Optional: Customize your selection**
+## On the offline system
 
-You can edit `mirror-urls.txt` to exclude packages you won't need (e.g., KDE if you're using a different desktop environment). This can significantly reduce download time and storage requirements.
+1. Mount the stick and copy the sources into place:
 
-## Step 3: Burn to Media
+   ```bash
+   mount /dev/sdX1 /mnt
+   cp /mnt/lunar/* /var/spool/lunar/
+   ```
 
-Burn the source packages and moonbase tarball to CD-ROMs or copy them to USB drives. Organize them logically for easier retrieval during installation.
+2. Install the moonbase from the stick:
 
-## Step 4: Install Lunar from ISO
+   ```bash
+   lget moonbase --url file:///mnt/lunar/moonbase.tar.bz2
+   ```
 
-Boot from the Lunar ISO and perform a standard installation:
+   Point `--url` at the copy on the stick, not at `/var/spool/lunar/moonbase.tar.bz2`: `lget`
+   deletes its cached copy before it fetches the new one. Your own modules in `zlocal` are kept.
 
-1. Boot the ISO
-2. Follow the installation wizard
-3. Configure partitions and filesystems
-4. Install the base system
-5. Configure your bootloader
-6. Reboot into your new Lunar system
+3. Install modules as usual. `lin` finds the sources in `/var/spool/lunar` and doesn't download:
 
-At this point, you'll have a minimal but bootable Lunar Linux installation.
+   ```bash
+   lin nano
+   ```
 
-## Step 5: Copy Sources to Cache Directory
+## Updating offline
 
-After booting into your new Lunar system, copy all downloaded sources to Lunar's cache directory:
-
-```bash
-# Mount your CD-ROM or USB drive
-mount /dev/cdrom /mnt/cdrom
-
-# Copy sources to Lunar's cache
-cp /mnt/cdrom/* /var/spool/lunar
-
-# Repeat for each CD or drive containing sources
-umount /mnt/cdrom
-```
-
-The `/var/spool/lunar` directory is where Lunar looks for cached source files during package installation.
-
-## Step 6: Install the Moonbase
-
-Extract the moonbase tarball, preserving your local module customizations (zlocal):
+Don't run `lunar update` on the offline system: it starts by downloading the moonbase, and stops when
+that fails. Repeat the steps above instead, then run:
 
 ```bash
-cd /var/lib/lunar
-
-# Backup your local module directory (if it exists)
-mv moonbase/zlocal .zlocal
-
-# Remove old moonbase
-rm -rf moonbase
-
-# Extract new moonbase
-tar xjf /var/spool/lunar/moonbase.tar.bz2
-
-# Restore local modules
-mv .zlocal moonbase/zlocal
+lunar renew
 ```
 
-## Step 7: Initialize the Moonbase
+This rebuilds every installed module that the new moonbase has a newer version of, which is what
+`lunar update` does after fetching the moonbase. Each of those modules needs its source in
+`/var/spool/lunar`, so on the system with network access download them too, or use `lget --all`.
 
-Initialize the new moonbase to build the module index:
+If a source is missing, `lin` tries to download it and fails. Fetch it on the other system with
+`lget` and copy it over.
 
-```bash
-lsh
-check_module_index
-```
+## See also
 
-### Modern Alternative (theedge 20041126 and newer)
-
-On newer versions of Lunar, you can install the moonbase with a single command:
-
-```bash
-lget moonbase --url file:///path/to/moonbase.tar.bz2
-```
-
-This method automatically handles backup and restoration of local customizations.
-
-## Step 8: Install Packages
-
-You can now install any module from the moonbase without needing a network connection:
-
-```bash
-lin module-name
-```
-
-Lunar will use the sources from `/var/spool/lunar` instead of downloading them.
-
-## Important Considerations
-
-### Incomplete or Outdated URL Lists
-
-The mirror-urls.txt file may be incomplete or contain outdated URLs. Some files might:
-
-- Be missing from the list
-- No longer be available at the listed URLs
-- Have been updated since the list was generated
-
-**Be prepared to make multiple trips to update your source cache** or have a backup method to download individual packages.
-
-### Modules That Always Download
-
-**Never install these modules without network access:**
-
-- `moonbase` - Always attempts to download
-- `lunar` - Always attempts to download
-- `theedge` - Always attempts to download
-
-These modules bypass the source cache and always try to fetch the latest version from the network. If you must update them offline, use the manual moonbase installation method described above.
-
-### Holding Packages
-
-To prevent accidental updates of critical packages, use the `lunar hold` command:
-
-```bash
-lunar hold moonbase
-lunar hold lunar
-lunar hold theedge
-```
-
-This prevents these packages from being updated during system updates.
-
-## Updating Your System Offline
-
-To keep your offline system updated:
-
-1. Periodically download a fresh moonbase tarball and mirror-urls.txt
-2. Download any new or updated sources
-3. Transfer them to your offline system
-4. Replace the moonbase using the method described above
-5. Copy new sources to `/var/spool/lunar`
-
-## Tips for Success
-
-- **Storage space:** Ensure you have adequate disk space for sources (5-10 GB)
-- **Organization:** Label your media clearly to find packages quickly
-- **Documentation:** Keep a copy of this guide offline for reference
-- **Testing:** Verify critical packages compile successfully before disconnecting from the network
-- **Prioritization:** Install and test essential packages first
-
-## Troubleshooting
-
-### Missing Source Files
-
-If a package fails to build due to missing sources:
-
-```bash
-# Check if the source is in the cache
-ls /var/spool/lunar/package-name*
-
-# If missing, download it when you have network access
-# Then copy it to /var/spool/lunar
-```
-
-### Checksum Mismatches
-
-If checksums don't match, your moonbase and sources may be out of sync. Ensure you download both at the same time.
-
-### Build Failures
-
-Build failures offline are the same as online. Check:
-
-- Build logs in `/var/log/lunar/compile`
-- Missing dependencies
-- Incorrect optimizations
-
-## See Also
-
-- [Installation Guide](/docs/installation/installation-guide)
-- [Installing Without CD](/docs/installation/advanced/no-cd-installation)
 - [Package Management Basics](/docs/package-management/lin-basics)
-- [Moonbase Overview](/docs/package-management/moonbase)
+- [Moonbase](/docs/package-management/moonbase)
+- [Writing the ISO to USB](/docs/installation/advanced/no-cd-installation)

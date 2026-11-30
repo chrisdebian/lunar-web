@@ -1,312 +1,178 @@
 ---
-title: "Software RAID Installation"
-description: "Installing Lunar Linux on software RAID for improved performance and redundancy"
+title: "Installing on Software RAID"
+description: "Put / on a Linux software RAID array with the installer's W step, and look after the array afterwards"
 category: "installation"
-tags: ["installation", "advanced", "raid", "redundancy"]
+tags: ["installation", "advanced", "raid", "mdadm"]
 order: 3
+lastUpdated: 2026-11-30
 ---
 
-Software RAID provides improved performance and/or reliability through redundancy. While Lunar Linux doesn't yet have an automated RAID setup in the installer, configuring RAID manually is straightforward.
+The installer's **W** step (Setup Linux Software RAID) builds Linux software RAID arrays with
+`mdadm`. When you install onto an array, the installer also writes `/etc/mdadm.conf` and
+`/etc/dracut.conf.d/02-raid.conf`, which builds the boot parameter `rd.auto=1` into the initramfs.
+The initramfs then assembles the array at every boot, before it mounts `/`.
 
-## Overview
+**Not tested end to end yet.** The installer's `mdadm` commands work, but nobody has yet run a
+whole RAID install, on real hardware or in a virtual machine. The steps around them have known
+bugs, listed in [lunar-iso issue #102](https://github.com/lunar-linux/lunar-iso/issues/102), and
+the steps below work around them. Try it in a virtual machine first, and keep backups.
 
-Software RAID allows you to combine multiple physical disks into logical arrays that provide:
+## Choose a RAID level
 
-- **RAID 0:** Striping for improved performance
-- **RAID 1:** Mirroring for redundancy
-- **RAID 5/6:** Striping with parity for both performance and redundancy
-- **RAID 10:** Combination of mirroring and striping
+The installer offers five levels:
 
-This guide focuses on RAID 1 (mirroring) as an example, but the principles apply to other RAID levels.
+| Level  | Disks     | What you get                                                              |
+|--------|-----------|---------------------------------------------------------------------------|
+| linear | 2 or more | One big device, the disks one after another. No redundancy                |
+| 0      | 2 or more | Striping: faster, no redundancy. Losing one disk loses everything         |
+| 1      | 2 or more | Mirroring: every disk holds a full copy. Survives losing all but one disk |
+| 5      | 3 or more | Striping with parity. Survives losing one disk                            |
+| 6      | 4 or more | Striping with double parity. Survives losing two disks                    |
 
-## Step 1: Boot the ISO
+Two disks in RAID 1 is the usual choice for a desktop or a small server. The examples below use
+`/dev/sda` and `/dev/sdb`; your disks may be called `/dev/vda` or `/dev/nvme0n1` instead.
 
-1. Boot from the Lunar ISO
-2. Complete initial setup (language, locale, keyboard)
-3. Switch to virtual console 2 (VC/2) using `Ctrl+Alt+F2`
-4. Begin manual RAID configuration
+## Plan the layout
 
-## Step 2: Partition Your Disks
+The boot loader's own partition stays outside the array; only `/` goes on it.
 
-The easiest approach for partition-based RAID is to partition one disk, then copy the layout to the others.
+**UEFI** (the ISO started with the short UEFI menu):
 
-### Partition the First Disk
+| Partition | `/dev/sda`                                         | `/dev/sdb`                                        |
+|-----------|----------------------------------------------------|---------------------------------------------------|
+| 1         | 512 MB, type "EFI System": `/boot`, formatted vfat | 512 MB, left unused, so both disks match          |
+| 2         | The rest, type "Linux RAID": member of `/dev/md0`  | The rest, type "Linux RAID": member of `/dev/md0` |
 
-```bash
-cfdisk /dev/hda
-```
+**BIOS** (the ISO started with the `boot:` prompt), with GPT disks:
 
-**Important:** Set your partition type to **Linux raid autodetect (0xfd)**. This is essential for the system to recognize and boot from RAID partitions.
+| Partition | `/dev/sda`                                        | `/dev/sdb`                                        |
+|-----------|---------------------------------------------------|---------------------------------------------------|
+| 1         | 1 MB, type "BIOS boot", unformatted               | 1 MB, type "BIOS boot", unformatted               |
+| 2         | The rest, type "Linux RAID": member of `/dev/md0` | The rest, type "Linux RAID": member of `/dev/md0` |
 
-### Replicate Partition Layout
+`/dev/md0` gets an ext4 filesystem and becomes `/`. Under BIOS, `/boot` is simply a folder on it;
+each disk has a [BIOS boot partition](/docs/faq#what-is-a-bios-boot-partition) so that GRUB can be
+installed on either one.
 
-Copy the partition table to your second disk using `sfdisk`:
+Don't put the EFI system partition, or any vfat `/boot`, on a RAID array. The firmware reads that
+partition directly and knows nothing about RAID, and `bootctl` recognises it by its partition type,
+which an array doesn't have.
 
-```bash
-cd /tmp
-sfdisk -d /dev/hda > dump
-sfdisk /dev/hdb < dump
-```
+For swap, the simplest choice is a swapfile (**S** in the installer), which then lives on the array.
 
-This creates an identical partition layout on `/dev/hdb`, which is especially useful for RAID 1 setups.
+## Install
 
-**For RAID arrays with more disks:**
+Follow the [installation guide](/docs/installation/installation-guide) up to the partitions, then:
 
-```bash
-sfdisk /dev/hdc < dump
-sfdisk /dev/hdd < dump
-```
+1. **P** (Partition discs): partition each disk by hand with `cfdisk`, `fdisk` or `parted`, as
+   planned above. Run **P** once per disk. Don't use `express_mkpart`: it handles only one disk, and
+   erases it.
+2. **W** (Setup Linux Software RAID):
+   1. Choose **Create** and pick a level. The new array, `md0`, appears in the list.
+   2. Choose `md0`, then **Add disc**, and pick the first member, `/dev/sda2`. Do the same for
+      `/dev/sdb2` and any other members. **Add spare** adds a disk that stays idle until a member
+      fails.
+   3. Choose **start**, and pick metadata version **1.2** (don't cancel this menu: without a
+      version, `mdadm` fails).
+   4. `mdadm` may ask whether to enable a write-intent bitmap. Either answer works; with a bitmap,
+      a disk that drops out briefly resyncs faster.
+   5. When the installer reports that `md0` succeeded, choose **Exit**.
 
-## Step 3: Create RAID Configuration
+   Adding a member brings up a warning that its partition type isn't 0xFD (Linux RAID
+   Autodetect). Ignore it: the check is wrong, GPT has no such type, and the array is assembled by
+   the initramfs, not by the kernel's old autodetection.
 
-Create a RAID configuration file in `/tmp/raidtab`:
+   The new array starts copying data between its members (a resync) in the background. You can
+   carry on installing meanwhile.
+3. **M** (Select target partitions): choose `/dev/md0`, filesystem ext4, mount point `/`, and let it
+   format. On UEFI, also choose `/dev/sda1`: vfat, mount point `/boot`.
 
-### Example: RAID 1 Configuration
+   Don't go back to **P** after **W**: partitioning again drops the arrays from the list (they keep
+   running). If `/dev/md0` is missing from **M**, choose **New** and type `/dev/md0`.
+4. **L** (Select boot loader):
+   - **UEFI:** choose **systemd** (systemd-boot). It asks no further questions.
+   - **BIOS:** choose **grub2**. The installer suggests installing it on `/dev/md`, which doesn't
+     exist. Choose **C** instead and type a real disk, `/dev/sda`.
+5. **T** (Install lunar), then finish as the installation guide describes.
 
-```conf
-raiddev         /dev/md0
-raid-level      1
-nr-raid-disks   2
-nr-spare-disks  0
-persistent-superblock 1
-chunk-size      32
-device          /dev/hda1
-raid-disk       0
-device          /dev/hdb1
-raid-disk       1
-```
+## After the first boot
 
-### Configuration Parameters Explained
-
-- **raiddev:** The RAID device name (e.g., `/dev/md0`)
-- **raid-level:** RAID level (0=stripe, 1=mirror, 5=stripe with parity)
-- **nr-raid-disks:** Number of active disks in the array
-- **nr-spare-disks:** Number of hot spare disks
-- **persistent-superblock:** Enables storing RAID metadata on disks
-- **chunk-size:** Size of data chunks in KB (affects performance)
-- **device:** Physical partition to include in the array
-- **raid-disk:** Position of this disk in the array
-
-### Multiple RAID Devices
-
-You can create multiple RAID arrays for different partitions. For example:
-
-```conf
-# Boot partition
-raiddev         /dev/md0
-raid-level      1
-nr-raid-disks   2
-nr-spare-disks  0
-persistent-superblock 1
-chunk-size      32
-device          /dev/hda1
-raid-disk       0
-device          /dev/hdb1
-raid-disk       1
-
-# Root partition
-raiddev         /dev/md1
-raid-level      1
-nr-raid-disks   2
-nr-spare-disks  0
-persistent-superblock 1
-chunk-size      32
-device          /dev/hda2
-raid-disk       0
-device          /dev/hdb2
-raid-disk       1
-```
-
-## Step 4: Initialize the RAID Device
-
-Create and start the RAID array:
-
-```bash
-mkraid --really-force --configfile /tmp/raidtab /dev/md0
-```
-
-The `--really-force` flag bypasses safety checks. Use with caution.
-
-### Monitor Sync Progress
-
-RAID 1 and higher levels need to synchronize data across disks:
+Check that the array is assembled and healthy:
 
 ```bash
 cat /proc/mdstat
-```
-
-**Example output:**
-
-```
-Personalities : [raid1]
-md0 : active raid1 hdb1[1] hda1[0]
-      104320 blocks [2/2] [UU]
-      [====>................]  resync = 23.4% (24448/104320) finish=0.5min speed=2444K/sec
-```
-
-## Step 5: Format the RAID Filesystem
-
-You can format and work with RAID devices while they're syncing, though performance may be reduced:
-
-```bash
-mkfs.ext3 /dev/md0
-mkfs.ext3 /dev/md1
-mkfs.ext3 /dev/md2
-```
-
-**Recommendation:** Wait for the sync to complete before proceeding. This ensures no bad sectors exist and the array is functioning correctly.
-
-## Step 6: Save Your Configuration
-
-Save the RAID configuration to the array itself for future use:
-
-```bash
-# Mount the root RAID device
-mount /dev/md0 /mnt
-
-# Create etc directory
-mkdir /mnt/etc
-
-# Copy configuration
-cp /tmp/raidtab /mnt/etc/raidtab
-
-# Unmount
-umount /mnt
-```
-
-**Important:** Since `/tmp` is in RAM, your configuration will be lost on reboot if you don't save it.
-
-## Step 7: Install Lunar
-
-Now use the Lunar installer to complete the installation:
-
-1. Return to the installer interface
-2. In the partition selection menu, choose **Add device**
-3. Enter your RAID device manually (e.g., `/dev/md0`)
-4. **Do NOT format** if you already formatted in Step 5
-5. Select the correct filesystem type
-6. Assign mount points (e.g., `/`, `/boot`, `/home`)
-7. Continue with the normal installation process
-
-## Step 8: Configure Bootloader
-
-### LILO Configuration
-
-LILO can boot directly from software RAID. Configure `/etc/lilo.conf`:
-
-```conf
-# Boot from the physical drive
-boot = /dev/hda
-
-# Root filesystem on RAID
-root = /dev/md2
-```
-
-**Important:** The `boot` parameter should point to a physical drive (`/dev/hda`), not the RAID device, while `root` points to your RAID root partition.
-
-### Enhanced LILO Configuration (Recommended)
-
-For better reliability, install LILO to multiple drive MBRs:
-
-```conf
-raid-extra-boot=/dev/hda,/dev/hdb
-boot = /dev/md0
-root = /dev/md1
-```
-
-This writes the bootloader to both hard drive MBRs, ensuring you can boot even if one drive fails.
-
-### GRUB Configuration
-
-GRUB can read from underlying RAID partitions (but not stripe-based RAID):
-
-```conf
-default 0
-timeout 30
-color white/blue white/black
-
-title Lunar Linux
-root (hd0,0)
-kernel /vmlinuz root=/dev/md1
-```
-
-**Note:** GRUB reads from one physical partition, so this won't work with RAID 0 (striping).
-
-### Legacy BIOS Considerations
-
-Older BIOSes may require physical disk parameters. See the [Software RAID HOWTO](https://tldp.org/HOWTO/Boot+Root+Raid+LILO-3.html#ss3.1) for details.
-
-## Verifying Your RAID Array
-
-After installation and reboot, verify your RAID array:
-
-```bash
-# Check array status
-cat /proc/mdstat
-
-# Detailed information
 mdadm --detail /dev/md0
 ```
 
-## Managing Your RAID Array
+`/proc/mdstat` shows `[UU]` for a healthy two-disk mirror; an underscore in place of a `U` is a
+missing disk. While the first resync runs, it also shows its progress.
 
-### Adding a Spare Disk
-
-```bash
-mdadm --add /dev/md0 /dev/hdc1
-```
-
-### Removing a Failed Disk
+**BIOS:** the installer put GRUB on the first disk only. Install it on the second disk too, so the
+computer can boot from either:
 
 ```bash
-mdadm --fail /dev/md0 /dev/hdb1
-mdadm --remove /dev/md0 /dev/hdb1
+grub-install /dev/sdb
 ```
 
-### Stopping an Array
+**UEFI:** the EFI system partition is on the first disk only. If that disk fails, the array still
+holds your data, but the computer can't boot from the second disk until it has an EFI system
+partition of its own.
+
+## Look after the array
+
+See the state of every array:
 
 ```bash
-mdadm --stop /dev/md0
+cat /proc/mdstat
 ```
 
-### Starting an Array
+Details of one array, including which members are active, faulty or spare:
 
 ```bash
-mdadm --assemble /dev/md0 /dev/hda1 /dev/hdb1
+mdadm --detail /dev/md0
 ```
 
-## Troubleshooting
+### Replace a failed disk
 
-### Array Won't Assemble at Boot
+1. Mark the failed member as faulty (if the kernel hasn't already) and remove it from the array:
 
-Ensure `/etc/mdadm.conf` exists and contains your array configuration:
+   ```bash
+   mdadm /dev/md0 --fail /dev/sdb2 --remove /dev/sdb2
+   ```
+
+2. Swap the disk. Partition the new one like the old one; its RAID partition must be at least as
+   large as the other members.
+3. Add the new partition. The array rebuilds onto it, which `/proc/mdstat` shows:
+
+   ```bash
+   mdadm /dev/md0 --add /dev/sdb2
+   ```
+
+4. **BIOS:** install GRUB on the new disk with `grub-install /dev/sdb`.
+
+### Add a spare
+
+On a healthy array, a partition you add becomes a spare, which takes over as soon as a member fails:
 
 ```bash
-mdadm --detail --scan > /etc/mdadm.conf
+mdadm /dev/md0 --add /dev/sdc2
 ```
 
-### Bootloader Won't Install
+## Known problems
 
-Verify:
-- Partition type is set to 0xfd (Linux raid autodetect)
-- Boot partition is marked as bootable/active
-- LILO configuration uses correct device names
+These come from [lunar-iso issue #102](https://github.com/lunar-linux/lunar-iso/issues/102), which
+has the details:
 
-### Poor Performance
+- The GRUB disk suggestion strips the digits off the root device, so `/dev/md0` becomes `/dev/md`
+  (pick **C** and type the disk). The same happens on NVMe disks without RAID.
+- GRUB is installed on one disk only; install it on the others yourself.
+- The 0xFD partition type warning appears for every member, whatever its type.
+- Running **P** after **W** drops the arrays from the **M** list.
+- The metadata menu has no default; cancelling it makes `mdadm` fail.
+- Nothing stops you from putting the EFI system partition (`/boot`) on an array under UEFI.
 
-- Increase chunk-size in raidtab (typical values: 32KB-256KB)
-- Enable write-behind for RAID 1 to improve write performance
-- Consider RAID 10 instead of RAID 5 for better write performance
+## See also
 
-## Additional Resources
-
-- [Software RAID HOWTO](http://www.ibiblio.org/pub/Linux/docs/HOWTO/other-formats/html_single/Software-RAID-HOWTO.html)
-- [Boot+Root+RAID LILO HOWTO](https://tldp.org/HOWTO/Boot+Root+Raid+LILO.html)
-- `man mdadm`
-- `man md`
-
-## See Also
-
-- [Installation Guide](/docs/installation/installation-guide)
-- [Installing Without CD](/docs/installation/advanced/no-cd-installation)
-- [Kernel Parameters](/docs/installation/advanced/kernel-parameters)
+- [Boot Parameters](/docs/installation/advanced/kernel-parameters), for `rd.auto=1` and the other
+  initramfs parameters
+- `man mdadm` and `man md`

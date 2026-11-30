@@ -1,137 +1,40 @@
 ---
-title: "Kernel Command Line Parameters"
-description: "Configuring device node handling via bootloader kernel parameters"
+title: "Boot Parameters"
+description: "Pass parameters to the kernel and the initramfs with GRUB or systemd-boot, once or for good"
 category: "installation"
-tags: ["installation", "advanced", "kernel", "devfs", "udev", "bootloader"]
+tags: ["installation", "advanced", "kernel", "bootloader", "grub", "systemd-boot", "dracut"]
 order: 4
+lastUpdated: 2026-11-30
 ---
 
-This guide explains how to configure Lunar Linux's device node handling at boot time using kernel command line parameters passed through your bootloader.
+Boot parameters (the kernel command line) change how the kernel and the initramfs start the system:
+which disk holds `/`, how much the kernel prints, whether to stop at a rescue shell. You can add them
+once, at the boot menu, or for good, in the boot loader's configuration.
 
-## Background: Device Node Management
-
-Every Linux system requires device nodes to communicate with hardware. There are two main approaches to creating these nodes:
-
-### Static Device Nodes
-
-- Device nodes exist permanently on a real filesystem (ext3, XFS, ReiserFS, etc.)
-- All nodes are pre-created or manually created with `mknod`
-- Nodes persist across reboots
-- Managed with tools like `makedev`
-
-### Dynamic Device Nodes
-
-Nodes are created automatically from hotplug events as hardware is detected.
-
-#### devfs (Deprecated)
-
-- Device nodes created in kernel space
-- Uses a virtual filesystem
-- Part of the kernel tree
-- Used primarily with 2.4 kernels
-- **Status:** Removed from modern kernels
-
-#### udev (Modern Standard)
-
-- Device nodes created in userspace
-- Created by a userland application
-- Lives outside the kernel tree
-- Can exist on any filesystem (typically tmpfs/ramfs)
-- **Standard for 2.6+ kernels**
-
-### Current Status
-
-- **2.4 kernels:** Primarily use devfs
-- **2.6+ kernels:** Use udev exclusively
-- **Static nodes:** Still supported but less common
-
-## The dev= Parameter
-
-Lunar Linux uses the `dev=` kernel parameter to specify device node handling:
+To see what the running system booted with:
 
 ```bash
-dev=static    # Use static device nodes
-dev=devfs     # Use devfs (2.4 kernels only)
-dev=udev      # Use udev (2.6+ kernels)
+cat /proc/cmdline
 ```
 
-### Behavior on 2.4 Kernels
+## Once, at the boot menu
 
-Valid options:
-- `dev=devfs`
-- `dev=static`
+Handy for trying a parameter or rescuing a system that won't start. Nothing is saved.
 
-**Automatic fallback behavior:**
+- **GRUB:** select the entry and press **e**. Go to the line that starts with `linux` and add the
+  parameters at its end. **Ctrl+X** or **F10** boots, **Esc** throws the change away.
+- **systemd-boot:** select the entry and press **e**. The line shown is the command line; add the
+  parameters at its end. **Enter** boots, **Esc** throws the change away.
 
-If no `dev=` parameter is specified or an invalid value is used:
+## For good, with GRUB
 
-1. Test for devfs and attempt to use it if available
-2. Fall back to static device nodes if devfs is unavailable
-
-**Note:** Using `dev=udev` on 2.4 kernels displays a warning and falls back to normal 2.4 behavior.
-
-### Behavior on 2.6+ Kernels
-
-Valid options (tested in this order):
-- `dev=udev`
-- `dev=devfs`
-- `dev=static`
-
-**Automatic detection:**
-
-If no `dev=` parameter is specified, Lunar tests for udev, then devfs, then static nodes in that order.
-
-## Configuring Bootloaders
-
-### LILO Configuration
-
-Add kernel parameters using the `append` directive in `/etc/lilo.conf`:
-
-```conf
-image=/boot/vmlinuz
-    label=awesomekernel
-    root=/dev/hda2
-    append="dev=udev video=radeonfb:1152x864-16@60"
-```
-
-**Multiple parameters** can be space-separated within the quotes.
-
-**Interactive mode:**
-
-If you have `prompt` set in lilo.conf, you can type parameters at boot time:
-
-```
-boot: awesomekernel dev=udev
-```
-
-After modifying `/etc/lilo.conf`, always run:
+Lunar regenerates `/boot/grub/grub.cfg` with `grub-mkconfig` every time you install a kernel, so
+don't edit that file by hand. Set the parameters in `/etc/default/grub` instead. The file doesn't
+exist on a new system (the installer only writes it for a serial console), so create it if you need
+to:
 
 ```bash
-lilo
-```
-
-### GRUB Configuration
-
-Add parameters directly after the kernel path in `/boot/grub/grub.conf` or `/boot/grub/menu.lst`:
-
-```conf
-title Awesome Kernel
-    root (hd0,1)
-    kernel /boot/vmlinuz root=/dev/hda1 dev=udev video=radeonfb:1152x864-16@60
-```
-
-**Interactive mode:**
-
-Press `e` to edit the kernel line at boot time, add your parameters, and press `b` to boot.
-
-GRUB changes take effect immediately without running any additional commands.
-
-### GRUB2 Configuration
-
-For modern systems using GRUB2, edit `/etc/default/grub`:
-
-```bash
-GRUB_CMDLINE_LINUX="dev=udev"
+GRUB_CMDLINE_LINUX="loglevel=3 nomodeset"
 ```
 
 Then regenerate the configuration:
@@ -140,115 +43,69 @@ Then regenerate the configuration:
 grub-mkconfig -o /boot/grub/grub.cfg
 ```
 
-## Common Use Cases
+Without this setting, Lunar passes `loglevel=3`. Your `GRUB_CMDLINE_LINUX` replaces that, so keep
+`loglevel=3` in it if you want a quiet boot. You don't need `root=`: GRUB adds it.
 
-### Force Static Device Nodes
+## For good, with systemd-boot
 
-```bash
-# LILO
-append="dev=static"
+systemd-boot is the installer's choice on UEFI computers. Each kernel has an entry in
+`/boot/loader/entries/`, named after its version, for example `lunar-7.3.6.conf`:
 
-# GRUB
-kernel /boot/vmlinuz root=/dev/hda1 dev=static
+```ini
+title   Lunar Linux 7.3.6
+linux   /vmlinuz-7.3.6-x86_64
+initrd  /initramfs-7.3.6-x86_64.img
+options loglevel=3 root=UUID=0a1b2c3d-1234-5678-9abc-def012345678 ro
 ```
 
-### Specify udev Explicitly
+The `options` line is the command line. Add your parameters to it and they apply from the next boot.
+
+That edit lasts until you install a kernel: Lunar then writes a new entry with the default
+`options` line. To keep your parameters, also set `BOOT_CMDLINE` in `/etc/lunar/local/config`. It
+replaces the whole `options` line of every entry Lunar writes from then on, so copy `root=` and `ro`
+from your current entry:
 
 ```bash
-# LILO
-append="dev=udev"
-
-# GRUB
-kernel /boot/vmlinuz root=/dev/hda1 dev=udev
+BOOT_CMDLINE="loglevel=3 root=UUID=0a1b2c3d-1234-5678-9abc-def012345678 ro nomodeset"
 ```
 
-### Combine with Other Parameters
+Lunar doesn't read `/etc/kernel/cmdline`.
 
-Device parameters can be combined with other kernel options:
+## Useful parameters
 
-```bash
-# LILO
-append="dev=udev quiet splash acpi=off"
+Kernel parameters:
 
-# GRUB
-kernel /boot/vmlinuz root=/dev/hda1 dev=udev quiet splash acpi=off
-```
+| Parameter                       | What it does                                                                                                                                 |
+|---------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| `root=UUID=…`                   | The filesystem to mount as `/` (`blkid` shows the UUIDs)                                                                                     |
+| `ro` / `rw`                     | Mount `/` read-only at first, so it can be checked, or read-write from the start                                                             |
+| `loglevel=3`                    | Print only errors while booting. Lunar's default; `loglevel=7` prints everything                                                             |
+| `quiet`                         | Print even fewer messages while booting                                                                                                      |
+| `nomodeset`                     | Leave the screen in a basic mode instead of loading the graphics driver's own. Try it when the screen goes black during boot                 |
+| `console=ttyS0,38400n8`         | Send the console to the first serial port. The installer sets this up when you install over a serial line                                    |
+| `module_blacklist=name`         | Don't load the kernel module `name` (several names separated by commas)                                                                      |
+| `systemd.unit=rescue.target`    | Boot to a root shell with filesystems mounted and most services stopped. `single` does the same                                              |
+| `systemd.unit=emergency.target` | Boot to a root shell with only `/` mounted, read-only                                                                                        |
+| `init=/bin/bash`                | Start a shell instead of systemd. The last resort, for example for a forgotten root password: remount `/` with `mount -o remount,rw /` first |
 
-## Troubleshooting
+The initramfs (dracut) has its own `rd.` parameters:
 
-### System Won't Boot with udev
+| Parameter            | What it does                                                                           |
+|----------------------|----------------------------------------------------------------------------------------|
+| `rd.break`           | Stop at a shell just before switching to the real root, which is mounted on `/sysroot` |
+| `rd.break=pre-mount` | Stop at a shell before `/` is mounted                                                  |
+| `rd.shell`           | Offer a shell if mounting `/` fails                                                    |
+| `rd.debug`           | Log every step of the initramfs, for finding out why it fails                          |
+| `rd.auto=1`          | Assemble software RAID (md), LVM and encrypted disks automatically                     |
+| `rd.md=0`            | Don't assemble software RAID arrays                                                    |
 
-**Symptoms:**
-- Kernel panic about missing root device
-- Unable to mount root filesystem
+Lunar's initramfs doesn't record which arrays to assemble, so a system with `/` on software RAID
+needs `rd.auto=1`. The installer's RAID step builds it into the initramfs for you
+([how](/docs/installation/advanced/software-raid)), so you don't have to add it to the boot loader.
+If a RAID system stops at a dracut shell saying it can't find `/`, try it at the boot menu.
 
-**Solutions:**
+## See also
 
-1. Boot with `dev=static` parameter temporarily
-2. Verify udev is installed: `lin udev`
-3. Check that udev is enabled in your kernel configuration
-4. Verify `/etc/udev/` directory exists and is properly configured
-
-### devfs Not Found
-
-**Symptoms:**
-- Warning messages about missing devfs
-- System falls back to static nodes
-
-**Solutions:**
-
-1. Verify devfs is compiled into your kernel (2.4 only)
-2. Use `dev=udev` instead (for 2.6+ kernels)
-3. Use `dev=static` if you prefer static nodes
-
-### Module Loading Issues
-
-If hardware modules aren't loading automatically:
-
-1. Ensure `udev` is installed and running
-2. Check `/etc/udev/rules.d/` for custom rules
-3. Verify hotplug support in kernel
-4. Review `dmesg` output for errors
-
-## Verifying Your Configuration
-
-### Check Current Device System
-
-```bash
-# Check if udev is running
-ps aux | grep udev
-
-# Check mounted filesystems
-mount | grep dev
-
-# View device node creation method
-ls -la /dev
-```
-
-### Test Different Configurations
-
-You can test different device systems without permanently modifying your bootloader by using interactive mode at boot time.
-
-## Additional Kernel Parameters
-
-While this guide focuses on device management, other useful boot parameters include:
-
-- `root=/dev/sda1` - Specify root filesystem
-- `ro` / `rw` - Mount root read-only or read-write
-- `quiet` - Reduce kernel messages during boot
-- `splash` - Enable graphical boot splash
-- `single` - Boot into single-user mode
-- `init=/bin/bash` - Override init (useful for recovery)
-
-## See Also
-
-- [Installation Guide](/docs/installation/installation-guide)
-- [Software RAID Installation](/docs/installation/advanced/software-raid)
-- [Building a Custom Kernel](/docs/installation/archive/installation-1.6.5#building-your-customized-linux-kernel)
-- `man bootparam`
-- [Linux Kernel Parameters List](https://www.kernel.org/doc/html/latest/admin-guide/kernel-parameters.html)
-
----
-
-**Copyright:** Copyleft Jaime Buffery, 2004-2005
-nestu AT lunar-linux DOT org
+- [The kernel's parameter list](https://docs.kernel.org/admin-guide/kernel-parameters.html)
+- `man dracut.cmdline` for all the `rd.` parameters
+- `man kernel-command-line` for the parameters systemd reads
