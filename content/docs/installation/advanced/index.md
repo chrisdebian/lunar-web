@@ -84,7 +84,7 @@ Before attempting advanced installations:
 - Check the FAQ for common issues
 - Review system logs for error messages
 - Ask for help in IRC (#lunar on Libera.Chat)
-- Search for similar issues in forums
+- Search the [mailing list archive](https://lists.lunar-linux.org/hyperkitty/list/lunar@lunar-linux.org/) for similar issues
 
 ## Combining Methods
 
@@ -130,7 +130,7 @@ For best experience with advanced installations:
 1. **Don't panic:** Most failures are recoverable
 2. **Check logs:** Review /var/log/lunar/ for errors
 3. **Boot rescue mode:** Use installation media to boot to recovery
-4. **Ask for help:** IRC and forums are very responsive
+4. **Ask for help:** in #lunar or on the mailing list
 
 ### Common Failure Points
 
@@ -159,9 +159,8 @@ Before relying on an advanced installation:
 
 ### Community Support
 
-- IRC: #lunar on irc.libera.chat
-- Mailing lists: [lists.lunar-linux.org](http://lists.lunar-linux.org/cgi-bin/mailman/listinfo)
-- Forums: Community forums on lunar-linux.org
+- IRC: [#lunar on Libera.Chat](https://web.libera.chat/#lunar)
+- Mailing lists: [lists.lunar-linux.org](https://lists.lunar-linux.org/postorius/lists/)
 
 ### External Documentation
 
