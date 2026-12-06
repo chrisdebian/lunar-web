@@ -9,7 +9,9 @@ const NEXT = 10
 const PER_GROUP = 50
 const RECENT_DAYS = 30
 const DAY_MS = 86_400_000
-const KINDS: QualityKind[] = ['crater-needed', 'missing-dependency', 'http-source']
+const KINDS: QualityKind[] = ['crater-needed', 'missing-dependency', 'http-source', 'unassigned']
+/** Kinds that take turns in "Fix next". Unassigned is a fact to show, not a job for the list. */
+const NEXT_KINDS: QualityKind[] = ['crater-needed', 'missing-dependency', 'http-source']
 
 /** Furthest reach first; core first when two tie, as lunar itself and the ISO build from it. */
 const byReach = (a: QualityItem, b: QualityItem) =>
@@ -34,6 +36,7 @@ export const qualityFindings = (index: MoonbaseIndex): QualityItem[] => {
       if (needed) items.push({ kind: 'crater-needed', ...base, reach: needed })
     }
     if (module.source?.startsWith('http://')) items.push({ kind: 'http-source', ...base, reach: dependents })
+    if (!module.crater && !module.maintained) items.push({ kind: 'unassigned', ...base, reach: dependents })
     return items
   })
 }
@@ -72,7 +75,7 @@ export const moonbaseQuality = (index: MoonbaseIndex): MoonbaseQuality => {
     generatedAt: index.generatedAt,
     total: index.modules.length,
     recentBumps: recentBumps(index),
-    next: takeTurns(byKind, NEXT),
+    next: takeTurns(NEXT_KINDS.map(kind => byKind[KINDS.indexOf(kind)]!), NEXT),
     groups: KINDS.map((kind, position) => ({ kind, count: byKind[position]!.length, items: byKind[position]!.slice(0, PER_GROUP) }))
   }
 }

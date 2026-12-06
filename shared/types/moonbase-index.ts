@@ -75,6 +75,8 @@ export type MoonbaseModule = {
   crater?: true
   /** In `zbeta` */
   beta?: true
+  /** DETAILS names a MAINTAINER. Only the fact is kept: the field holds email addresses */
+  maintained?: true
   depends: ModuleDependency[]
   dependents: ModuleDependent[]
   /** Distinct modules a bare system would build first: all required dependencies, recursively */
@@ -154,7 +156,7 @@ export type MoonbaseIndex = {
 /* ---- The /quality page (server/utils/moonbaseQuality.ts) ---- */
 
 /** Problems the index shows for certain. Repology's version and security checks join after the relaunch. */
-export type QualityKind = 'crater-needed' | 'missing-dependency' | 'http-source'
+export type QualityKind = 'crater-needed' | 'missing-dependency' | 'http-source' | 'unassigned'
 
 export type QualityItem = {
   kind: QualityKind
