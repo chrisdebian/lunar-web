@@ -5,7 +5,8 @@
 # Previews live on the gh-pages branch next to the main preview (see pages.yml). One-time setup:
 # Settings → Pages → Build and deployment → Source: "Deploy from a branch", branch gh-pages, / (root).
 #
-# PRs from forks get no preview: their GITHUB_TOKEN is read-only, by design.
+# PRs from forks get a read-only GITHUB_TOKEN, so this workflow only builds them (build-fork) and
+# uploads the site as an artifact. pr-preview-fork.yml publishes it once a maintainer approves.
 name: PR preview
 
 on:
@@ -52,6 +53,34 @@ jobs:
           pages-base-url: ${{ steps.build.outputs.pages-host-path }}
           # Comment only once the preview is live, so the link never 404s.
           wait-for-pages-deployment: true
+
+  # The fork's own code runs here, so this job gets a read-only token and no credentials are left
+  # in the checkout. Its only output is the built site.
+  build-fork:
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read # look up the Pages URL
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        uses: ./.github/actions/build-site
+        with:
+          folder: pr-preview/pr-${{ github.event.number }}
+          moonbase-index: 'true'
+
+      - name: Hand the site to pr-preview-fork.yml
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pr-preview-site
+          path: .output/public
+          if-no-files-found: error
+          # As long as GitHub keeps a deployment waiting for approval
+          retention-days: 30
 
   remove:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository

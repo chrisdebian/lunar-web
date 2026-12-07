@@ -37,9 +37,18 @@ runs:
         GH_TOKEN: ${{ github.token }}
         FOLDER: ${{ inputs.folder }}
       run: |
-        # The Pages API knows about custom domains; before Pages is enabled, assume the default URL.
-        pages_url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null) \
-          || pages_url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+        # The Pages API knows about custom domains. If it can't be read (the read-only token of a fork's
+        # PR may not see it), the CNAME file on gh-pages names the domain; before Pages is enabled,
+        # assume the default URL.
+        if ! pages_url=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null); then
+          domain=$(gh api "repos/$GITHUB_REPOSITORY/contents/CNAME?ref=gh-pages" \
+            -H 'Accept: application/vnd.github.raw' 2>/dev/null | tr -d '[:space:]') || domain=''
+          if [ -n "$domain" ]; then
+            pages_url="https://$domain/"
+          else
+            pages_url="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          fi
+        fi
         pages_url="${pages_url%/}/"
         site_url="$pages_url${FOLDER:+${FOLDER%/}/}"
         # https://owner.github.io/repo/pr-preview/pr-12/ → /repo/pr-preview/pr-12/

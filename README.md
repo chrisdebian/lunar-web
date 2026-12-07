@@ -125,8 +125,13 @@ The build itself also fails if any page links to a page that doesn't exist.
 - `.github/workflows/pr-preview.yml` publishes every pull request to
   `https://<owner>.github.io/<repo>/pr-preview/pr-<number>/`, with a freshly built module index. Once the preview is live, it comments
   the link (and a QR code, handy for testing on a phone) on the PR and adds a *View deployment*
-  button. It updates on every push and is removed when the PR is closed or merged. PRs from forks
-  get no preview: GitHub gives them a read-only token.
+  button. It updates on every push and is removed when the PR is closed or merged.
+- PRs from forks get a read-only token, so `pr-preview.yml` only builds them and uploads the site.
+  `.github/workflows/pr-preview-fork.yml` then waits for a maintainer: open the run (*PR preview
+  (forks)* in the Actions tab), look at the PR's changes, and approve it under *Review deployments*.
+  It publishes that exact build to the same place and comments the link; every new commit needs a
+  new approval. Nothing in it runs the fork's code: it publishes the built files only, after checking
+  they are plain files built for that PR's folder.
 
 Both build with `.github/actions/build-site` and push to the `gh-pages` branch. Everything published
 there is marked `noindex`.
@@ -134,11 +139,13 @@ there is marked `noindex`.
 One-time setup, after the first push to `main` has created the `gh-pages` branch:
 *Settings → Pages → Build and deployment → Source: Deploy from a branch*, branch `gh-pages`, folder
 `/ (root)`. If the organization limits workflow permissions, allow *Read and write permissions* under
-*Settings → Actions → General*.
+*Settings → Actions → General*. For fork previews, create the environment `pr-preview-fork` under
+*Settings → Environments* with the maintainers as *Required reviewers*; until it has reviewers, fork
+previews are not published.
 
 Actions are pinned to full commit SHAs, with the version in a comment. Dependabot
 (`.github/dependabot.yml`) opens one grouped PR a week when any of them has a new release. Its PRs
-run CI but get no preview, like PRs from forks.
+run CI but get no preview: GitHub gives Dependabot a read-only token.
 
 ### Live moonbase arrivals
 
