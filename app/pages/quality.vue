@@ -11,7 +11,7 @@
           Where the moonbase could use a hand, most useful first. Everything here comes from the
           <NuxtLink
             to="/modules"
-            class="text-indigo-300 hover:text-indigo-200"
+            class="text-indigo-300 underline underline-offset-4 hover:text-indigo-200"
           >module index</NuxtLink>, so it changes as modules land.
         </p>
       </header>
