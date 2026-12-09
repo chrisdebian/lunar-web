@@ -4,7 +4,7 @@ description: "Pass parameters to the kernel and the initramfs with GRUB or syste
 category: "installation"
 tags: ["installation", "advanced", "kernel", "bootloader", "grub", "systemd-boot", "dracut"]
 order: 4
-lastUpdated: 2026-11-30
+lastUpdated: 2026-12-09
 ---
 
 Boot parameters (the kernel command line) change how the kernel and the initramfs start the system:
@@ -97,12 +97,15 @@ The initramfs (dracut) has its own `rd.` parameters:
 | `rd.shell`           | Offer a shell if mounting `/` fails                                                    |
 | `rd.debug`           | Log every step of the initramfs, for finding out why it fails                          |
 | `rd.auto=1`          | Assemble software RAID (md), LVM and encrypted disks automatically                     |
+| `rd.md.uuid=…`       | Wait for this software RAID array, and start it without a missing disk after a while   |
 | `rd.md=0`            | Don't assemble software RAID arrays                                                    |
 
-Lunar's initramfs doesn't record which arrays to assemble, so a system with `/` on software RAID
-needs `rd.auto=1`. The installer's RAID step builds it into the initramfs for you
-([how](/docs/installation/advanced/software-raid)), so you don't have to add it to the boot loader.
-If a RAID system stops at a dracut shell saying it can't find `/`, try it at the boot menu.
+Lunar's initramfs doesn't record on its own which arrays to assemble, so a system with `/` on
+software RAID needs `rd.auto=1`, and an `rd.md.uuid=` for each array to boot with a disk missing.
+When you install onto an array, the installer builds both into the initramfs for you
+([how](/docs/installation/advanced/software-raid)), so you don't have to add them to the boot
+loader. If a RAID system stops at a dracut shell saying it can't find `/`, try `rd.auto=1` at the
+boot menu; `mdadm --detail --scan` shows each array's UUID.
 
 ## See also
 
