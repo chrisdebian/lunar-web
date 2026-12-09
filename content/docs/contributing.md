@@ -21,11 +21,15 @@ Open an issue on the repository the problem concerns:
 | The installer or the ISO                                 | [lunar-iso](https://github.com/lunar-linux/lunar-iso/issues)     |
 | This website or its documentation                        | [lunar-web](https://github.com/lunar-linux/lunar-web/issues)     |
 
-The modules are spread across several moonbase repositories: `moonbase-core`, `moonbase-other`,
-`moonbase-xorg`, `moonbase-kde`, `moonbase-gnome`, `moonbase-gnome3`, `moonbase-xfce` and
-`moonbase-efl`. To find a module's, look it up in the [module browser](/modules): its page shows the
-repository and folder, for example `moonbase-core/archive/gzip`. To ask for a new module, use
-`moonbase-other`: it holds most modules outside the base system.
+The modules are spread across several moonbase repositories:
+
+- [moonbase-core](https://github.com/lunar-linux/moonbase-core): the base system
+- [moonbase-other](https://github.com/lunar-linux/moonbase-other): most other modules, and where to ask for a new one
+- [moonbase-xorg](https://github.com/lunar-linux/moonbase-xorg): the X.Org display server
+- [moonbase-kde](https://github.com/lunar-linux/moonbase-kde), [moonbase-gnome](https://github.com/lunar-linux/moonbase-gnome), [moonbase-gnome3](https://github.com/lunar-linux/moonbase-gnome3), [moonbase-xfce](https://github.com/lunar-linux/moonbase-xfce), [moonbase-efl](https://github.com/lunar-linux/moonbase-efl): desktop environments
+
+To find a module's repository, look it up in the [module browser](/modules): its page shows the
+repository and folder, for example `moonbase-core/archive/gzip`.
 
 A good report gives:
 
@@ -45,8 +49,11 @@ change there, and check it with `llint`. Then fork the module's moonbase reposit
 in and open a pull request. In `moonbase-core`, `moonbase-other` and `moonbase-xorg`, every pull
 request is linted and test-built automatically.
 
-[Module Submission](/docs/development/module-submission) walks through it step by step, and
-[Development](/docs/development) explains how modules work and how to write a new one.
+- [Moonbase](/docs/package-management/moonbase): how modules are organised into sections
+- [Module Basics](/docs/development/module-basics): the files a module is made of
+- [Writing Modules](/docs/development/module-writing): a new module, from DETAILS to a tested build
+- [Module Function Reference](/docs/development/module-functions): the functions and variables module files can use
+- [Module Submission](/docs/development/module-submission): updating a module and opening the pull request, step by step
 
 ## Lunar, lunar-tools and the Installer
 
