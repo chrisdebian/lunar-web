@@ -67,6 +67,9 @@ lin xf86-video-amdgpu
 When X won't start, look at its log first: `~/.local/share/xorg/Xorg.0.log` when you started it
 as your user with `startx`, or `/var/log/Xorg.0.log` when it runs as root.
 
+To change the keyboard layout, touchpad settings or monitor setup, set up the proprietary NVIDIA
+driver, or find out why X won't start, see [Configuring X](/docs/installation/xorg-setup).
+
 ## KDE Plasma
 
 [Plasma](https://kde.org/plasma-desktop/) 6.8 is in the KDE moonbase. The `plasma` profile installs

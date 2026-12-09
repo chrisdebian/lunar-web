@@ -21,6 +21,7 @@ Learn alternative installation techniques when standard methods won't work:
 ### System Configuration
 
 - [Setting up a desktop](/docs/installation/desktop-environments) - X, drivers, desktops, Wayland and display managers
+- [Configuring X](/docs/installation/xorg-setup) - Keyboard layouts, touchpads, monitors, NVIDIA and fixing X when it won't start
 
 ## Understanding Lunar
 
