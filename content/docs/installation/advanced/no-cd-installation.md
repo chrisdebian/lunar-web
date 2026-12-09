@@ -1,193 +1,109 @@
 ---
-title: "Installing Without a CD Drive"
-description: "Alternative methods for installing Lunar Linux without using a CD-ROM drive"
+title: "Writing the ISO to USB"
+description: "Download the daily ISO, check it, and write it to a USB stick from Linux, macOS or Windows"
 category: "installation"
-tags: ["installation", "advanced", "no-cd", "usb", "chroot"]
+tags: ["installation", "advanced", "usb", "iso"]
 order: 1
+lastUpdated: 2026-11-30
 ---
 
-Installing Lunar Linux without a CD drive or other removable media is entirely possible. There are several methods available, ranging from straightforward to more complex approaches. This guide covers the most reliable techniques.
+The Lunar ISO is a hybrid image: the same file boots from a USB stick or a DVD, on BIOS and UEFI
+computers alike. To make a USB stick, you copy the image onto it byte for byte. There is nothing to
+unpack and no boot loader to install.
 
-**Disclaimer:** The methods described below may destroy data if executed incorrectly. Always maintain current backups of important data. You are solely responsible for your own data and system integrity.
+You need a USB stick of 4 GB or more. **Writing the image erases everything on the stick.**
 
-## Method 1: Booting the ISO from a Hard Disk Partition
+## Download the ISO
 
-This is one of the easiest methods. The concept is simple: write the ISO directly to a partition and configure your bootloader to boot from that partition.
+The daily ISO is about 2.1 GB. Download it and its checksum file from the
+[daily folder](https://download.lunar-linux.org/lunar/daily/), which always holds the newest build.
+Both file names carry the build date:
 
-**Requirements:**
+- `lunar-1.8.0-daily-YYYYMMDD-x86_64.iso`
+- `lunar-1.8.0-daily-YYYYMMDD-x86_64.iso.sha256`
 
-- Sufficient free disk space plus a partition large enough for the ISO image (approximately 350-400MB)
-- Any installed operating system with tools that allow direct partition writing
-- A working bootloader (LILO, GRUB, or Windows bootloader)
+## Check the download
 
-**Steps:**
-
-1. Free some space at the end of your disk and create a partition larger than the Lunar ISO
-2. Write the ISO contents directly to the partition:
-
-```bash
-cat lunar-1.5.1-i686.iso > /dev/hda15
-```
-
-3. Configure your bootloader to boot from the ISO partition
-
-**LILO configuration example:**
-
-```conf
-other = /dev/hda15
-    label = lunar-1.5.1
-```
-
-4. Reboot and select the Lunar entry from your bootloader menu
-
-The Lunar installer should start normally, functioning just as if you had booted from a physical CD.
-
-## Method 2: USB Bootable Lunar
-
-### Modern Method (ISO 1.6.5 and Later)
-
-Starting with Lunar 1.6.5, the ISO supports hybrid mode, making USB installation extremely simple.
-
-**Write the ISO directly to your USB device:**
+In the folder that holds both files, run:
 
 ```bash
-dd if=lunar.iso of=/dev/sdb bs=8192k
+sha256sum -c lunar-1.8.0-daily-*-x86_64.iso.sha256
 ```
 
-**Alternative using cat:**
+On macOS:
 
 ```bash
-cat lunar.iso > /dev/sdb
+shasum -a 256 -c lunar-1.8.0-daily-*-x86_64.iso.sha256
 ```
 
-**Important:** Ensure you specify the device (`/dev/sdb`) and not a partition (`/dev/sdb1`). Replace `sdb` with the actual device identifier for your USB stick. This will destroy all existing data on the USB device.
+`OK` means the ISO arrived intact. If it says anything else, download the ISO again.
 
-### Legacy Method (Pre-1.6.5)
+## Write it on Linux
 
-For older ISOs that don't support hybrid mode:
+1. Plug in the stick and find its device name:
 
-```bash
-# Format the USB stick
-mkdosfs -F 16 /dev/sda1
+   ```bash
+   lsblk -d -o NAME,SIZE,MODEL,TRAN
+   ```
 
-# Create mount points
-mkdir /mnt/stick /mnt/iso
+   The stick is the disk with `usb` in the TRAN column and the size you expect, for example `sdb`.
+   Be sure: whatever disk you name in the next steps is erased.
 
-# Mount the ISO
-modprobe loop
-mount lunar-1.6.4-beta1-i686.iso -o loop /mnt/iso
+2. If your desktop mounted the stick, unmount its partitions (replace `sdX` with your stick):
 
-# Mount the USB stick
-mount /dev/sda1 /mnt/stick
+   ```bash
+   sudo umount /dev/sdX?*
+   ```
 
-# Copy isolinux to syslinux
-cp -R /mnt/iso/isolinux /mnt/stick/syslinux
-rename isolinux syslinux /mnt/stick/syslinux/isolinux*
+3. Write the image:
 
-# Copy the ISO to the stick
-cp lunar-1.6.4-beta1-i686.iso /mnt/stick/
+   ```bash
+   sudo dd if=lunar-1.8.0-daily-YYYYMMDD-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+   ```
 
-# Install syslinux
-syslinux /dev/sda1
+   Write to the whole device, such as `/dev/sdb`, not to a partition such as `/dev/sdb1`, or the
+   stick won't boot. With `conv=fsync`, `dd` only returns once all the data is on the stick, so you
+   can unplug it as soon as the prompt comes back.
 
-# Mark partition as bootable using fdisk
-fdisk /dev/sda
-# Use 'a' command to toggle bootable flag on partition 1
+## Write it on macOS
 
-# Install MBR
-dd if=/usr/share/syslinux/mbr.bin of=/dev/sda
-```
+1. Plug in the stick and find it in the list. It's marked "external, physical", for example
+   `/dev/disk4`:
 
-**Note:** Pay attention to use the device (`/dev/sda`) for the MBR, not the partition.
+   ```bash
+   diskutil list
+   ```
 
-## Method 3: Chrooting into the ISO
+2. Unmount it (replace `N` with your disk's number) and write the image:
 
-This method requires an existing Linux installation and is more complex, but provides flexibility when other methods fail.
+   ```bash
+   diskutil unmountDisk /dev/diskN
+   sudo dd if=lunar-1.8.0-daily-YYYYMMDD-x86_64.iso of=/dev/rdiskN bs=4m
+   ```
 
-### From 2.4 Kernels with devfs Support
+   Use `rdiskN` rather than `diskN`: the raw device is much faster. Press **Ctrl+T** to see how far
+   `dd` has got.
 
-**Requirements:**
+3. When `dd` is done, eject the stick:
 
-- A running Linux installation with a 2.4 kernel that has devfs support
-- Root access and ability to use chroot
+   ```bash
+   diskutil eject /dev/diskN
+   ```
 
-**Important considerations:**
+## Write it on Windows
 
-- Install a small Linux installation near the end of your disk
-- Pre-partition the beginning of your disk for Lunar installation
-- Reboot after partitioning so the kernel recognizes the new partition table
-- Only modify/mount partitions that are NOT currently active
+Use a USB image writer that copies the image to the stick byte for byte (often called raw or DD
+mode). Copying the ISO file onto the stick does not make it bootable.
 
-**Steps:**
+## Virtual machines
 
-1. Set up your temporary Linux installation and reboot
-2. Mount the ISO using loop device:
+A virtual machine doesn't need a USB stick: attach the ISO file as its CD/DVD drive and boot from
+it. The FAQ shows how to [test an ISO in QEMU](/docs/faq#how-do-i-test-a-lunar-iso-in-qemu).
 
-```bash
-losetup /dev/loop0 lunar-1.5.1-i686.iso
-mount /dev/loop0 /mnt -o ro
-```
+## Boot from the stick
 
-3. Chroot into the mounted ISO and start the installer:
+Plug the stick into the computer you're installing on and choose it in the firmware's boot menu
+(the key to open it differs per computer). The ISO isn't signed for Secure Boot, so on a UEFI
+computer turn Secure Boot off in the firmware settings if the stick is refused or doesn't appear.
 
-```bash
-chroot /mnt /sbin/lunar-install
-```
-
-The installer will run normally, allowing you to install Lunar to the prepared partitions. Be careful not to overwrite your temporary Linux installation during the process, as you may need it for troubleshooting or recovery.
-
-### From 2.6 Kernels with udev Support
-
-This method was outlined for modern systems (e.g., installing from Debian or rescue environments):
-
-```bash
-# Download and extract the ISO
-wget http://download.lunar-linux.org/lunar/lunar-1.6.1-i686.iso.bz2
-bunzip2 lunar-1.6.1-i686.iso.bz2
-
-# Mount the ISO
-mkdir tmp
-mount lunar-1.6.1-i686.iso -o loop -t iso9660 tmp
-
-# Copy ISO contents to tmpfs
-cp -R tmp/* /tmp/
-cp -R tmp/.packages /tmp/
-cp -R tmp/.lunar-cd /tmp/
-cd /tmp/
-
-# Set up proc, dev, and pts
-mkdir -p proc && mount -t proc proc ./proc
-mkdir -p dev && mount -o bind /dev ./dev
-mkdir -p dev/pts && mount -t devpts devpts ./dev/pts
-
-# Create standard device symlinks
-cd dev
-ln -sf /proc/self/fd
-ln -sf fd/0 stdin
-ln -sf fd/1 stdout
-ln -sf fd/2 stderr
-
-# Recreate null device
-rm null
-mknod null c 1 3
-cd
-
-# Chroot and start installer
-chroot /tmp /sbin/lunar-install
-```
-
-**Note:** Version numbers may vary. Check for the latest ISO version before beginning.
-
-## Recommendations
-
-- **Easiest:** USB bootable method (for ISOs 1.6.5+)
-- **Most flexible:** Hard disk partition method
-- **Most complex:** Chroot method (use only when other methods fail)
-
-Always verify your downloaded ISO using checksums before attempting installation.
-
-## See Also
-
-- [Installation Guide](/docs/installation/installation-guide)
-- [Installation Without Network](/docs/installation/advanced/no-network-installation)
-- [Software RAID Setup](/docs/installation/advanced/software-raid)
+Then continue with the [installation guide](/docs/installation/installation-guide).
