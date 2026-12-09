@@ -2,7 +2,7 @@
 title: "Contributing to Lunar"
 description: "Where to report bugs and send changes: modules, Lunar's own tools, the installer, and this website and its documentation"
 tags: ["contributing", "bugs", "github"]
-lastUpdated: 2026-11-30
+lastUpdated: 2026-12-09
 ---
 
 Lunar is developed in the open on [GitHub](https://github.com/lunar-linux), by a small team in its

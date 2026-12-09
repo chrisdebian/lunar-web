@@ -3,13 +3,15 @@ title: "Moonbase"
 description: "Understanding Lunar Linux's package repository structure and organization"
 category: "package-management"
 tags: ["moonbase", "modules", "sections", "repository"]
-lastUpdated: 2026-11-30
+lastUpdated: 2026-12-09
 order: 2
 ---
 
 The moonbase is the complete collection of all the software packages (modules) that Lunar Linux offers its users. It is organized in a hierarchical structure of directories and files, usually found on the user's system at `/var/lib/lunar/moonbase`.
 
 Generically speaking, the moonbase is just a directory with subdirectories and files inside it.
+
+The modules are developed in git repositories on [GitHub](https://github.com/lunar-linux): [moonbase-core](https://github.com/lunar-linux/moonbase-core) holds the base system, [moonbase-other](https://github.com/lunar-linux/moonbase-other) most other modules, [moonbase-xorg](https://github.com/lunar-linux/moonbase-xorg) the X.Org display server, and five more hold desktop environments. The moonbase you download combines them into one tree, so which repository a module comes from only matters when you want to change it or report a problem: [Contributing to Lunar](/docs/contributing) lists them all and says where each kind of change goes.
 
 ## Sections
 
