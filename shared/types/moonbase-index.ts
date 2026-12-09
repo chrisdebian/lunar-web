@@ -75,6 +75,8 @@ export type MoonbaseModule = {
   crater?: true
   /** In `zbeta` */
   beta?: true
+  /** DETAILS names a MAINTAINER. Only the fact is kept: the field holds email addresses */
+  maintained?: true
   depends: ModuleDependency[]
   dependents: ModuleDependent[]
   /** Distinct modules a bare system would build first: all required dependencies, recursively */
@@ -149,4 +151,38 @@ export type MoonbaseIndex = {
   /** `%SSL` → ['openssl', 'libressl', …]; the first is what lin proposes */
   aliases: Record<string, string[]>
   modules: MoonbaseModule[]
+}
+
+/* ---- The /quality page (server/utils/moonbaseQuality.ts) ---- */
+
+/** Problems the index shows for certain. Repology's version and security checks join after the relaunch. */
+export type QualityKind = 'crater-needed' | 'missing-dependency' | 'http-source' | 'unassigned'
+
+export type QualityItem = {
+  kind: QualityKind
+  module: string
+  /** Repository without the `moonbase-` prefix */
+  repo: string
+  /** Modules a fix would reach: its dependents, or for crater the live modules that still require it */
+  reach: number
+  /** For `missing-dependency`: the dependencies that aren't in the moonbase */
+  missing?: string[]
+}
+
+export type QualityGroup = {
+  kind: QualityKind
+  /** Every module with this problem */
+  count: number
+  /** The ones a fix would reach furthest, most first */
+  items: QualityItem[]
+}
+
+export type MoonbaseQuality = {
+  generatedAt: string | null
+  total: number
+  /** Version bumps in the last `days` days, from each module's recent history (up to five bumps each) */
+  recentBumps: { count: number, people: number, days: number }
+  /** The most useful fixes, across all kinds */
+  next: QualityItem[]
+  groups: QualityGroup[]
 }
