@@ -78,27 +78,7 @@ We welcome reports about:
 
 ## Getting Involved
 
-### For Users
-
-Ways to contribute without coding:
-
-1. **Documentation:** Improve guides and tutorials
-2. **Testing:** Report bugs and test new features
-3. **Support:** Help others in #lunar and on the mailing list
-4. **Reports:** Share your experiences
-5. **Translation:** Help translate documentation
-
-### For Developers
-
-Technical contribution opportunities:
-
-1. **Module Development:** Create new package modules
-2. **Bug Fixes:** Fix issues in existing packages
-3. **Feature Development:** Improve Lunar tools
-4. **Package Maintenance:** Maintain existing modules
-5. **Testing:** Test development branches
-
-See [Contributing to Lunar](/docs/contributing) for detailed information.
+Report bugs, update modules, or improve these docs: [Contributing to Lunar](/docs/contributing) explains where each goes. Answering questions in [#lunar](https://web.libera.chat/#lunar) helps too.
 
 ## Community Guidelines
 
@@ -194,39 +174,13 @@ Lunar Linux has been community-driven since its inception. The [history page](/h
 - **Website:** News and release information
 - **Git repositories:** Development activity
 
-## Supporting Lunar
-
-### Non-Code Contributions
-
-- **Spread the word:** Tell others about Lunar
-- **Write reviews:** Share your experience
-- **Create content:** Write blogs, make videos
-- **Donate:** Support infrastructure costs (check website)
-
-### Technical Contributions
-
-- **Report bugs:** File detailed issue reports
-- **Test changes:** Validate development work
-- **Submit patches:** Fix bugs and add features
-- **Review changes:** Help validate contributions
-
-## Community Events
-
-While Lunar doesn't have regular physical meetups, community activity includes:
-
-- **Release testing:** Coordinated testing of new ISOs
-- **Bug squashing:** Focused debugging sessions
-- **Development sprints:** Concentrated development periods
-
-Watch the mailing list and IRC for announcements.
-
 ## Questions?
 
 Not sure where to start or how to get involved? Ask in IRC! The community is welcoming and happy to help you find your place in the project.
 
 ## See Also
 
-- [Contributing Guide](/docs/contributing)
+- [Contributing to Lunar](/docs/contributing)
 - [User Reports](/docs/community/user-reports)
 - [FAQ](/docs/faq)
 - [About Lunar Linux](/about)
