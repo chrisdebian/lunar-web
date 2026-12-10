@@ -13,10 +13,6 @@ export const kindInfo: Record<QualityKind, { title: string, job: string }> = {
   'http-source': {
     title: 'Sources downloaded over plain http',
     job: 'Switch the download to https where the upstream site offers it.'
-  },
-  'unassigned': {
-    title: 'Modules with no maintainer',
-    job: 'DETAILS names no MAINTAINER, so nobody has said they look after it. Most depended on first.'
   }
 }
 
@@ -24,7 +20,6 @@ const modules = (n: number) => `${n.toLocaleString('en-US')} ${n === 1 ? 'module
 
 /** One line on why an item matters, e.g. "Needs webkitgtk3 · 5 modules depend on it". */
 export const qualityReason = (item: QualityItem) => {
-  if (item.kind === 'unassigned') return item.reach ? `No maintainer · ${modules(item.reach)} ${item.reach === 1 ? 'depends' : 'depend'} on it` : 'No maintainer'
   if (item.kind === 'crater-needed') return `In crater, but ${modules(item.reach)} still ${item.reach === 1 ? 'requires' : 'require'} it`
   const what = item.kind === 'missing-dependency'
     ? `Needs ${item.missing?.join(', ')}, which isn't in the moonbase`

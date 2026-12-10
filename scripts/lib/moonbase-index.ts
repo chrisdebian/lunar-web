@@ -303,7 +303,6 @@ export const buildMoonbaseIndex = (repos: RepositoryCopy[], now = new Date()): B
       updated: isoDay(value('UPDATED') ?? undefined),
       ...(segments.includes('crater') ? { crater: true as const } : {}),
       ...(segments.includes('zbeta') ? { beta: true as const } : {}),
-      ...(value('MAINTAINER')?.trim() ? { maintained: true as const } : {}),
       depends: [],
       dependents: [],
       bringsAlong: 0,

@@ -20,7 +20,6 @@ const module = (name: string, extra: Partial<MoonbaseModule> = {}): MoonbaseModu
   questions: [],
   lastChange: null,
   history: [],
-  maintained: true,
   ...extra
 })
 
@@ -28,14 +27,6 @@ const index = (modules: MoonbaseModule[], generatedAt: string | null = '2026-11-
   ({ version: 1, generatedAt, repositories: [], aliases: {}, modules })
 
 describe('qualityFindings', () => {
-  it('lists live modules with no maintainer, but not crater ones', () => {
-    const found = qualityFindings(index([
-      module('lonely', { maintained: undefined, dependents: [{ module: 'a' }] }),
-      module('gone', { maintained: undefined, crater: true })
-    ]))
-    expect(found).toEqual([{ kind: 'unassigned', module: 'lonely', repo: 'other', reach: 1 }])
-  })
-
   it('reports dependencies on modules that are not in the moonbase', () => {
     const found = qualityFindings(index([
       module('gimp', { depends: [{ module: 'webkitgtk3', missing: true }, { module: 'gtk+-3' }], dependents: [{ module: 'a' }, { module: 'b' }] })
@@ -99,16 +90,5 @@ describe('moonbaseQuality', () => {
   it('copes with the empty index', () => {
     const quality = moonbaseQuality(index([], null))
     expect(quality).toMatchObject({ total: 0, next: [], recentBumps: { count: 0, people: 0 } })
-  })
-
-  it('keeps unassigned modules out of Fix next, but counts them in their own group', () => {
-    const quality = moonbaseQuality(index([
-      module('lonely', { maintained: undefined, dependents: [{ module: 'a' }, { module: 'b' }] }),
-      module('plain', { source: 'http://example.org/plain.tar.gz' })
-    ]))
-    expect(quality.next.map(item => item.kind)).toEqual(['http-source'])
-    expect(quality.groups.find(group => group.kind === 'unassigned')).toEqual({
-      kind: 'unassigned', count: 1, items: [{ kind: 'unassigned', module: 'lonely', repo: 'other', reach: 2 }]
-    })
   })
 })
