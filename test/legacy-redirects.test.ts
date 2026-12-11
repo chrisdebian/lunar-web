@@ -8,13 +8,32 @@ import { legacyRedirectPage, parseLegacyRedirects } from '../scripts/lib/legacy-
 const conf = readFileSync('docker/legacy-redirects.conf', 'utf8')
 const rules = parseLegacyRedirects(conf)
 const news = rules.filter(({ from }) => /^\/\d{4}\/\d{2}\/\d{2}\//.test(from))
+const others = rules.filter(rule => !news.includes(rule) && rule.from !== '/downloads/')
+
+// Where the old pages that aren't posts now live, and the file that makes each one.
+const otherTargets: Record<string, string> = {
+  '/rss.xml': 'server/routes/rss.xml.ts',
+  '/news/': 'app/pages/news/index.vue',
+  '/docs/community/': 'content/docs/community/index.md',
+  '/about/': 'content/about.md'
+}
 
 describe('legacy redirects', () => {
-  it('has a redirect for every imported WordPress post and /downloads/, and nothing else', () => {
+  it('has a redirect for every imported WordPress post, /downloads/ and the other old pages, and nothing else', () => {
     expect(news.length).toBe(56)
     expect(rules.map(rule => rule.from)).toContain('/downloads/')
-    expect(rules.length).toBe(57)
-    expect(conf.match(/^\s*(location|if|rewrite|return)\b/gm)?.length).toBe(57)
+    expect(others.length).toBe(35)
+    expect(rules.length).toBe(92)
+    expect(conf.match(/^\s*(location|if|rewrite|return)\b/gm)?.length).toBe(92)
+  })
+
+  it('lists each old URL once', () => {
+    expect(new Set(rules.map(rule => rule.from)).size).toBe(rules.length)
+  })
+
+  it.each(others.map(({ from, to }) => [from, to]))('%s → %s exists', (_, to) => {
+    expect(Object.keys(otherTargets)).toContain(to)
+    expect(existsSync(otherTargets[to]!)).toBe(true)
   })
 
   it.each(news.map(({ from, to }) => [from, to]))('%s → %s exists', (_, to) => {
