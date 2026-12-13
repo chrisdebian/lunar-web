@@ -110,11 +110,10 @@
           to="/download#older-releases"
           class="text-gray-300 transition-colors hover:text-white"
         >Older releases</NuxtLink>
-        <!-- TODO: real bug tracker location -->
-        <a
-          href="#"
+        <NuxtLink
+          to="/docs/contributing#report-a-bug-or-suggest-a-change"
           class="text-gray-300 transition-colors hover:text-white"
-        >Report a bug</a>
+        >Report a bug</NuxtLink>
       </div>
     </div>
   </section>

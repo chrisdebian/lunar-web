@@ -94,7 +94,7 @@ type FooterCategory = {
 
 const { withBase } = useSiteLinks()
 
-// TODO: replace the '#' placeholders once the real destinations are confirmed.
+// TODO: replace the '#' placeholder (Team) once its destination is confirmed.
 const footerLinks: FooterCategory[] = [
   {
     title: 'Project',
@@ -102,7 +102,7 @@ const footerLinks: FooterCategory[] = [
       { text: 'About', href: '/about' },
       { text: 'History', href: '/history' },
       { text: 'Quality', href: '/quality' },
-      { text: 'Roadmap', href: '#', external: true },
+      { text: 'Roadmap', href: 'https://github.com/lunar-linux/lunar-web/issues/27', external: true },
       { text: 'Team', href: '#', external: true }
     ]
   },
