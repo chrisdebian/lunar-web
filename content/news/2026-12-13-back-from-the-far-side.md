@@ -1,6 +1,6 @@
 ---
 title: "Back from the far side of the Moon"
-description: "A new website, a new look, a lot of quiet work, and Lunar 2.0.0 \"Lacus Gaudii\", our first official release since 1.7.0, landing before Christmas Eve."
+description: "A new website, a new look, a lot of quiet work, and a first peek at our next release, the first since 1.7.0."
 date: 2026-12-13
 author: "The Lunar Team"
 ---
@@ -28,13 +28,22 @@ You're reading this on the new lunar-linux.org. The logo that quietly moved onto
 
 Look at the little moon next to this post, by the way: a waxing crescent, four days after the new moon. A new cycle, just getting started. Seemed fitting.
 
-## Coming soon: Lunar 2.0.0 "Lacus Gaudii"
+## Coming soon: a new release
 
-Now for the part we've been itching to tell you. Our first official release since 1.7.0 is almost ready for launch, and it gets a big round number: **Lunar 2.0.0**, codename **"Lacus Gaudii"**.
+Now for the part we've been itching to tell you. Our first official release since 1.7.0 is being assembled on the launch pad, and we're still deciding what goes into the payload. Here's a peek at what's on the workbench:
 
-Like every Lunar codename it's a real place on the Moon: Lacus Gaudii, the *Lake of Joy*, a small plain on the side of the Moon that faces us. Lunar 1.6.4 "Lacus Autumni", the Lake of Autumn, came out in December 2008, because we have always been a little late for the season. Not this time: the Lake of Joy will be out **before Christmas Eve**, when, as it happens, the Moon will be full.
+- a reusable network installer ISO
+- unattended installations
+- full disk encryption, set up right from the installer
+- LVM support in the installer
+- cloud-init, with the NoCloud data source
+- cloud images for QEMU and Proxmox, and possibly others
+- installing over the network with PXE boot
+- and more...
 
-We're not saying more just yet. Keep an eye on this page, warm up your favourite USB stick, and if you can't wait, the [daily build](/download) is already on the pad.
+Not all of it will make the first flight, and whatever doesn't will be on the next one. As for when: we'd rather wait for a good launch window than rush the countdown, so there's no date on the board just yet. You'll read it here first.
+
+Until then, keep an eye on this page, warm up your favourite USB stick, and if you can't wait, the [daily build](/download) is already on the pad.
 
 ## Before you `lin` anything
 
@@ -54,6 +63,6 @@ lunar set MOONBASE_URL[0] https://download.lunar-linux.org/lunar/
 
 The signal is back, and we intend to keep it that way. Come say hello in [#lunar on Libera.Chat](https://web.libera.chat/#lunar), follow along on [GitHub](https://github.com/lunar-linux), or [join the crew](/docs/contributing). There is always room on board.
 
-See you at the Lake of Joy!
+Happy holidays, and see you in orbit!
 
 \- The Lunar Team
