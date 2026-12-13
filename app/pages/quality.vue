@@ -139,7 +139,7 @@
         v-if="quality.generatedAt"
         class="mt-16 text-sm text-gray-450"
       >
-        From the module index of {{ formatDate(quality.generatedAt) }}.
+        From the module index of {{ formatDateTime(quality.generatedAt) }}.
       </p>
     </div>
   </div>

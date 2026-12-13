@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { formatDate } from '../app/utils/formatDate'
+import { formatDate, formatDateTime } from '../app/utils/formatDate'
 
 const originalTimezone = process.env.TZ
 
@@ -26,5 +26,22 @@ describe('formatDate', () => {
   it.each(['America/Los_Angeles', 'Pacific/Auckland'])('gives the same day in %s', (timezone) => {
     process.env.TZ = timezone
     expect(formatDate('2023-08-20')).toBe('August 20, 2023')
+  })
+})
+
+describe('formatDateTime', () => {
+  it('formats a timestamp with the time in UTC', () => {
+    expect(formatDateTime('2026-12-13T15:45:18.319Z')).toBe('December 13, 2026, 15:45 UTC')
+  })
+
+  it('returns an empty string for a missing date', () => {
+    expect(formatDateTime(undefined)).toBe('')
+    expect(formatDateTime(null)).toBe('')
+  })
+
+  // Late in the day in UTC is already tomorrow in Auckland; the date and time must still match.
+  it.each(['America/Los_Angeles', 'Pacific/Auckland'])('gives the same date and time in %s', (timezone) => {
+    process.env.TZ = timezone
+    expect(formatDateTime('2026-12-13T23:30:00Z')).toBe('December 13, 2026, 23:30 UTC')
   })
 })

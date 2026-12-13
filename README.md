@@ -119,9 +119,11 @@ The build itself also fails if any page links to a page that doesn't exist.
   they all work again. Run it any time from the Actions tab.
 - `.github/workflows/pages.yml` publishes `main` to the root of the GitHub Pages site on every push,
   e.g. `https://<owner>.github.io/<repo>/`, and daily. It builds the moonbase module index first
-  (with the clones cached between runs). Hourly, it compares the moonbase repositories with the
-  index it last published and rebuilds only if one of them changed, so the modules pages are at
-  most an hour behind.
+  (with the clones cached between runs). After every moonbase push (the same signal as the
+  arrivals board below, after waiting 10 minutes for a burst of pushes to settle) and hourly as a
+  safety net, it compares the moonbase repositories with the index it last published and rebuilds
+  only if one of them changed, or if `main` has moved on since its last deploy
+  (`deployed-main.txt` on the site). The modules pages are about 15 minutes behind the board.
 - `.github/workflows/pr-preview.yml` publishes every pull request to
   `https://<owner>.github.io/<repo>/pr-preview/pr-<number>/`, with a freshly built module index. Once the preview is live, it comments
   the link (and a QR code, handy for testing on a phone) on the PR and adds a *View deployment*
@@ -134,9 +136,10 @@ The build itself also fails if any page links to a page that doesn't exist.
   they are plain files built for that PR's folder.
 
 Both build with `.github/actions/build-site` and push to the `gh-pages` branch. Everything published
-there is marked `noindex`. Each deploy rewrites every page, so after the daily deploy `pages.yml`
-squashes the `gh-pages` history into a single commit (run it by hand with *squash* ticked to do it
-now). Working on the site doesn't need that branch: `git clone --single-branch` leaves it out.
+there is marked `noindex`. Each deploy rewrites every page, so about once a day, after a deploy,
+`pages.yml` squashes the `gh-pages` history into a single commit (run it by hand with *squash*
+ticked to do it now). Working on the site doesn't need that branch: `git clone --single-branch`
+leaves it out.
 
 One-time setup, after the first push to `main` has created the `gh-pages` branch:
 *Settings → Pages → Build and deployment → Source: Deploy from a branch*, branch `gh-pages`, folder
