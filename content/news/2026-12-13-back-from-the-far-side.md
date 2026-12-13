@@ -47,13 +47,13 @@ Until then, keep an eye on this page, warm up your favourite USB stick, and if y
 
 ## Before you `lin` anything
 
-If you already run Lunar, update the package manager first:
+If you already run Lunar, fetch the latest moonbase and update the package manager first:
 
 ```bash
-lin lunar
+lin moonbase && lin lunar
 ```
 
-Releases from v59 onward fetch the moonbase and source mirrors from `https://download.lunar-linux.org`. If a system misses the update and `lin moonbase` stops working, this one line points it at the right place:
+Releases from v59 onward fetch the moonbase and source mirrors from `https://download.lunar-linux.org`. If `lin moonbase` fails on an older system, this one line points it at the right place; then run the command above again:
 
 ```bash
 lunar set MOONBASE_URL[0] https://download.lunar-linux.org/lunar/
