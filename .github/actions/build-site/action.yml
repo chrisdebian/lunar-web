@@ -50,6 +50,11 @@ runs:
           fi
         fi
         pages_url="${pages_url%/}/"
+        # Pages serves every site over HTTPS, but html_url says http:// when GitHub has no certificate
+        # for the custom domain, as behind the Cloudflare proxy on lunar-linux.org. Canonical links,
+        # RSS and the sitemap must say https://, and the link checker must not take old
+        # http://lunar-linux.org/~user/ links for pages of this site.
+        pages_url="https://${pages_url#*://}"
         site_url="$pages_url${FOLDER:+${FOLDER%/}/}"
         # https://owner.github.io/repo/pr-preview/pr-12/ → /repo/pr-preview/pr-12/
         base_path="/${site_url#*://*/}"
