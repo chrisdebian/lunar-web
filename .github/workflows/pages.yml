@@ -1,7 +1,7 @@
 # Publishes a preview of main to the root of the GitHub Pages site on every push to main, daily,
-# and within the hour after the moonbase changes (for the /modules pages).
+# and after every push to a moonbase repository (for the /modules pages).
 # PR previews (pr-preview.yml) live in pr-preview/ on the same gh-pages branch and are left alone.
-# After the daily deploy, the squash job replaces the gh-pages history with a single commit.
+# About once a day, after a deploy, the squash job replaces the gh-pages history with one commit.
 #
 # One-time setup: Settings → Pages → Build and deployment → Source: "Deploy from a branch",
 # branch gh-pages, / (root). The branch is created by the first run of this workflow.
@@ -15,6 +15,11 @@ on:
     - cron: '23 5 * * *'
     # Hourly, rebuilding only if a moonbase repository changed since the published module index
     - cron: '47 * * * *'
+  # Sent by the moonbase repositories on every push (see "Live moonbase arrivals" in README.md),
+  # so the module pages follow the arrivals board within ~15 minutes. GitHub runs scheduled workflows
+  # only when it has capacity (the hourly run fired 2-4 times a day), so it's just a safety net.
+  repository_dispatch:
+    types: [moonbase-updated]
   workflow_dispatch:
     inputs:
       squash:
@@ -31,14 +36,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # The hourly run deploys only when the moonbase moved on; every other run always deploys.
+  # Moonbase pushes and the hourly run deploy only when the moonbase moved on since the published
+  # module index, or main did since its last deploy: a newer run in the pages group replaces one
+  # that is still waiting, so a push to main may only get deployed by a later run like this one.
+  # Every other run always deploys.
   check:
     runs-on: ubuntu-latest
     outputs:
       deploy: ${{ steps.compare.outputs.deploy }}
+    env:
+      ONLY_IF_CHANGED: ${{ github.event_name == 'repository_dispatch' || github.event.schedule == '47 * * * *' }}
     steps:
+      # Moonbase pushes come in bursts (up to 20 an hour). Waiting lets one build cover a burst
+      # and keeps the site under GitHub Pages' soft limit of 10 builds an hour, which the arrivals
+      # board's commits count toward too. Runs that arrive meanwhile wait, replacing each other, and
+      # the last one deploys only if this run's build missed something.
+      - name: Let a burst of moonbase pushes settle
+        if: github.event_name == 'repository_dispatch'
+        run: sleep 600
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event.schedule == '47 * * * *'
+        if: env.ONLY_IF_CHANGED == 'true'
         with:
           sparse-checkout: |
             /.nvmrc
@@ -49,17 +67,23 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: github.event.schedule == '47 * * * *'
+        if: env.ONLY_IF_CHANGED == 'true'
         with:
           node-version-file: .nvmrc
 
-      - name: Did the moonbase change?
+      - name: Did main or the moonbase change?
         id: compare
         env:
           GH_TOKEN: ${{ github.token }}
-          HOURLY: ${{ github.event.schedule == '47 * * * *' }}
         run: |
-          if [ "$HOURLY" != true ]; then
+          if [ "$ONLY_IF_CHANGED" != true ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          published=$(gh api -H 'Accept: application/vnd.github.raw' \
+            "repos/$GITHUB_REPOSITORY/contents/deployed-main.txt?ref=gh-pages" 2>/dev/null) || published=''
+          if [ "$published" != "$GITHUB_SHA" ]; then
+            echo "main moved on: ${published:-unknown} -> $GITHUB_SHA"
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -87,6 +111,9 @@ jobs:
       # Pages runs Jekyll on branch deploys, which would drop _nuxt/ and __nuxt_content/.
       - run: touch .output/public/.nojekyll
 
+      # Which main commit is live, for the check job above
+      - run: echo "$GITHUB_SHA" > .output/public/deployed-main.txt
+
       - name: Publish to gh-pages
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
         with:
@@ -98,22 +125,46 @@ jobs:
           commit-message: Deploy main ${{ github.sha }}
 
   # Every deploy rewrites all ~9,000 pages (the build id and the chunk hashes change), so each one
-  # added about 11 MiB to the gh-pages history, which every clone downloads. Once a day this
+  # added about 11 MiB to the gh-pages history, which every clone downloads. About once a day this
   # replaces that history with one commit holding the branch's current files: what is published,
-  # PR previews included, stays exactly the same.
+  # PR previews included, stays exactly the same. It checks after every deploy rather than on a
+  # schedule, because GitHub runs scheduled workflows late or not at all when it's busy.
   squash:
     needs: deploy
-    if: github.event.schedule == '23 5 * * *' || inputs.squash
     runs-on: ubuntu-latest
     permissions:
       contents: write # force-push gh-pages
       actions: read # see whether a PR preview is being published
     steps:
+      # Due when the oldest commit on gh-pages (the last squash) is more than 20 hours old
+      - name: Is a squash due?
+        id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.squash == true }}
+        run: |
+          if [ "$FORCE" = true ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # With one commit per page, the "last" page link gives the number of commits
+          count=$(gh api -i "repos/$GITHUB_REPOSITORY/commits?sha=gh-pages&per_page=1" \
+            | grep -io 'page=[0-9]*>; rel="last"' | grep -o '[0-9][0-9]*' || echo 1)
+          oldest=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=gh-pages&per_page=1&page=$count" \
+            --jq '.[0].commit.committer.date')
+          echo "gh-pages has $count commits, the oldest from $oldest."
+          if [ "$count" -gt 1 ] && [ "$(date -d "$oldest" +%s)" -lt "$(( $(date +%s) - 20 * 3600 ))" ]; then
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "due=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # A preview deploy that fetched gh-pages before the squash and pushes after it fails (its retry
       # can't follow a rewritten branch), so wait until none is running. moonbase-feed.yml recovers
       # by itself (git pull --rebase), and the main deploy shares this workflow's concurrency group.
       - name: Wait for PR previews to finish
         id: idle
+        if: steps.due.outputs.due == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

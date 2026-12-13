@@ -8,3 +8,10 @@ export const formatDate = (date?: string | Date | null) => {
     timeZone: 'UTC'
   })
 }
+
+/** Formats a timestamp as `December 13, 2026, 15:45 UTC`, for data that changes during the day. */
+export const formatDateTime = (date?: string | Date | null) => {
+  if (!date) return ''
+  const time = new Date(date).toISOString().slice(11, 16)
+  return `${formatDate(date)}, ${time} UTC`
+}

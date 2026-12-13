@@ -313,7 +313,7 @@
       </div>
 
       <p class="mt-16 text-sm text-gray-450">
-        From the moonbase index of {{ formatDate(generatedAt) }}.
+        From the moonbase index of {{ formatDateTime(generatedAt) }}.
         <a
           :href="folderUrl"
           class="text-indigo-300 transition-colors hover:text-white"
