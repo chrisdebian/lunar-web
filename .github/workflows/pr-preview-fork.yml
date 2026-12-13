@@ -162,7 +162,7 @@ jobs:
       # Same sticky comment (header) as pr-preview-action, so closing the PR updates it.
       - name: Comment the link
         if: steps.current.outputs.ok == 'true'
-        uses: marocchino/sticky-pull-request-comment@67d0dec7b07ed060a405f9b2a64b8ab319fdd7db # v2.9.2
+        uses: marocchino/sticky-pull-request-comment@5770ad5eb8f42dd2c4f34da00c94c5381e49af88 # v3.0.5
         with:
           number: ${{ env.PR }}
           header: pr-preview
