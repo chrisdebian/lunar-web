@@ -134,7 +134,9 @@ The build itself also fails if any page links to a page that doesn't exist.
   they are plain files built for that PR's folder.
 
 Both build with `.github/actions/build-site` and push to the `gh-pages` branch. Everything published
-there is marked `noindex`.
+there is marked `noindex`. Each deploy rewrites every page, so after the daily deploy `pages.yml`
+squashes the `gh-pages` history into a single commit (run it by hand with *squash* ticked to do it
+now). Working on the site doesn't need that branch: `git clone --single-branch` leaves it out.
 
 One-time setup, after the first push to `main` has created the `gh-pages` branch:
 *Settings → Pages → Build and deployment → Source: Deploy from a branch*, branch `gh-pages`, folder

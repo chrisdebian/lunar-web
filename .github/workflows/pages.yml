@@ -1,6 +1,7 @@
 # Publishes a preview of main to the root of the GitHub Pages site on every push to main, daily,
 # and within the hour after the moonbase changes (for the /modules pages).
 # PR previews (pr-preview.yml) live in pr-preview/ on the same gh-pages branch and are left alone.
+# After the daily deploy, the squash job replaces the gh-pages history with a single commit.
 #
 # One-time setup: Settings → Pages → Build and deployment → Source: "Deploy from a branch",
 # branch gh-pages, / (root). The branch is created by the first run of this workflow.
@@ -15,6 +16,11 @@ on:
     # Hourly, rebuilding only if a moonbase repository changed since the published module index
     - cron: '47 * * * *'
   workflow_dispatch:
+    inputs:
+      squash:
+        description: Also squash the gh-pages history into one commit
+        type: boolean
+        default: false
 
 permissions:
   contents: write # push to gh-pages
@@ -90,3 +96,65 @@ jobs:
           clean-exclude: pr-preview/
           force: false
           commit-message: Deploy main ${{ github.sha }}
+
+  # Every deploy rewrites all ~9,000 pages (the build id and the chunk hashes change), so each one
+  # added about 11 MiB to the gh-pages history, which every clone downloads. Once a day this
+  # replaces that history with one commit holding the branch's current files: what is published,
+  # PR previews included, stays exactly the same.
+  squash:
+    needs: deploy
+    if: github.event.schedule == '23 5 * * *' || inputs.squash
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # force-push gh-pages
+      actions: read # see whether a PR preview is being published
+    steps:
+      # A preview deploy that fetched gh-pages before the squash and pushes after it fails (its retry
+      # can't follow a rewritten branch), so wait until none is running. moonbase-feed.yml recovers
+      # by itself (git pull --rebase), and the main deploy shares this workflow's concurrency group.
+      - name: Wait for PR previews to finish
+        id: idle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for _ in $(seq 1 15); do
+            busy=0
+            for workflow in pr-preview.yml pr-preview-fork.yml; do
+              runs=$(gh run list --workflow "$workflow" --status in_progress --json databaseId --jq length)
+              busy=$((busy + runs))
+            done
+            if [ "$busy" -eq 0 ]; then
+              echo "idle=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "$busy PR preview run(s) in progress, waiting…"
+            sleep 60
+          done
+          echo "::notice::PR previews kept running for 15 minutes; not squashing today."
+          echo "idle=false" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.idle.outputs.idle == 'true'
+        with:
+          ref: gh-pages
+          sparse-checkout: /.nojekyll
+          sparse-checkout-cone-mode: false
+
+      - name: Squash gh-pages into one commit
+        if: steps.idle.outputs.idle == 'true'
+        run: |
+          tip=$(git rev-parse HEAD)
+          if ! git cat-file -p "$tip" | grep -q '^parent '; then
+            echo 'gh-pages is already a single commit.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          squashed=$(git commit-tree "$tip^{tree}" -m "Squash gh-pages history (files of $tip)")
+          # Only replaces the commit read above: anything pushed meanwhile makes this fail safely
+          if git push --force-with-lease="gh-pages:$tip" origin "$squashed:refs/heads/gh-pages"; then
+            echo "Squashed gh-pages into $squashed."
+          else
+            echo "::notice::gh-pages changed while squashing; trying again tomorrow."
+          fi
