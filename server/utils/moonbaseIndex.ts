@@ -11,8 +11,8 @@ import { readFile, stat } from 'node:fs/promises'
 import { MOONBASE_INDEX_VERSION, type MoonbaseIndex } from '#shared/types/moonbase-index'
 
 const DEFAULT_FILE = '.data/moonbase-index.json'
-// Where production publishes it. Switch to https://lunar-linux.org/ at the relaunch (RELAUNCH.md).
-const DEFAULT_URL = 'https://demo.lunar-linux.org/modules/index.json'
+// Where production publishes it.
+const DEFAULT_URL = 'https://lunar-linux.org/modules/index.json'
 
 export const emptyMoonbaseIndex = (): MoonbaseIndex => ({
   version: MOONBASE_INDEX_VERSION,
