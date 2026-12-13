@@ -141,7 +141,7 @@ const helpLinks: HelpLink[] = [
   { text: 'Contribute code on GitHub', href: 'https://github.com/lunar-linux', x: 4, y: 8 },
   { text: 'Improve the documentation', href: '/docs/contributing', x: 40, y: 36 },
   { text: 'Help others in #lunar', href: 'https://web.libera.chat/#lunar', x: 14, y: 64 },
-  { text: 'Follow Lunar on social media', href: '#', x: 46, y: 92 }
+  { text: 'Add a module to the moonbase', href: '/docs/development/module-submission', x: 36, y: 92 }
 ]
 
 // Which stars are joined (indexes into helpLinks), in drawing order.
