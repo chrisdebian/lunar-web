@@ -154,7 +154,7 @@ export type MoonbaseIndex = {
 /* ---- The /quality page (server/utils/moonbaseQuality.ts) ---- */
 
 /** Problems the index shows for certain. Repology's version and security checks join after the relaunch. */
-export type QualityKind = 'crater-needed' | 'missing-dependency' | 'http-source'
+export type QualityKind = 'crater-needed' | 'missing-dependency' | 'http-source' | 'missing-optional'
 
 export type QualityItem = {
   kind: QualityKind
@@ -163,7 +163,7 @@ export type QualityItem = {
   repo: string
   /** Modules a fix would reach: its dependents, or for crater the live modules that still require it */
   reach: number
-  /** For `missing-dependency`: the dependencies that aren't in the moonbase */
+  /** For `missing-dependency` (required) and `missing-optional`: the dependencies that aren't in the moonbase */
   missing?: string[]
 }
 
