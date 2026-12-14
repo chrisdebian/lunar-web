@@ -1,4 +1,5 @@
-# Keeps the pinned GitHub Actions (commit SHA + version comment) up to date.
+# Keeps the dependencies up to date: the pinned GitHub Actions (commit SHA + version comment),
+# the npm packages and the Docker base images. Checked weekly, one grouped PR per ecosystem.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -14,3 +15,47 @@ updates:
         patterns: ['*']
     commit-message:
       prefix: ci
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Minor and patch updates in one PR; each major update gets its own PR, as it may need code changes
+    groups:
+      npm:
+        patterns: ['*']
+        update-types: [minor, patch]
+    ignore:
+      # The site runs on Node 24 (.nvmrc); move these along with the Node version
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # Pinned to the version vite pins (~1.2.x), so the two stay a single copy; vite updates bring it along
+      - dependency-name: rolldown
+        update-types: [version-update:semver-major, version-update:semver-minor]
+    commit-message:
+      prefix: deps
+
+  # The Dockerfile (build and nginx images) and compose.yaml (the dev service)
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ['*']
+    ignore:
+      # Node 24 is required (Nuxt 4.6 rejects Node 23); a Node major is moved by hand with .nvmrc
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+    commit-message:
+      prefix: deps
