@@ -60,7 +60,8 @@
           <p class="mt-2 max-w-2xl text-gray-400">
             The job of each kind that would reach the most modules, then the next of each, and so on.
             Reach is how many modules depend on it, or for a crater module, how many live modules still
-            require it. Core comes first when two tie.
+            require it. Core comes first when two tie. Missing optional extras are left out, as they
+            don't stop an install.
           </p>
           <ol class="mt-6 divide-y divide-white/10 border-y border-white/10">
             <li
@@ -176,7 +177,7 @@ const figures = computed(() => {
       note: `by ${recentBumps.people} ${recentBumps.people === 1 ? 'person' : 'people'}`
     },
     { label: 'Crater modules live modules still need', value: count(groupCount('crater-needed')) },
-    { label: 'Modules that need a module that isn\'t there', value: count(groupCount('missing-dependency')) }
+    { label: 'Modules that can\'t be installed', value: count(groupCount('missing-dependency')) }
   ]
 })
 

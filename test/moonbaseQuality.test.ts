@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { moonbaseQuality, qualityFindings } from '../server/utils/moonbaseQuality'
-import type { MoonbaseIndex, MoonbaseModule } from '../shared/types/moonbase-index'
+import type { MoonbaseIndex, MoonbaseModule, QualityItem } from '../shared/types/moonbase-index'
+import { qualityReason } from '../app/utils/qualityKinds'
 
 const module = (name: string, extra: Partial<MoonbaseModule> = {}): MoonbaseModule => ({
   name,
@@ -32,6 +33,22 @@ describe('qualityFindings', () => {
       module('gimp', { depends: [{ module: 'webkitgtk3', missing: true }, { module: 'gtk+-3' }], dependents: [{ module: 'a' }, { module: 'b' }] })
     ]))
     expect(found).toEqual([{ kind: 'missing-dependency', module: 'gimp', repo: 'other', reach: 2, missing: ['webkitgtk3'] }])
+  })
+
+  it('reports missing optional dependencies apart from required ones', () => {
+    const found = qualityFindings(index([
+      module('gimp', { depends: [{ module: 'webkitgtk3', missing: true, optional: { description: 'for help', default: null } }] }),
+      module('asterisk', { depends: [
+        { module: 'mysql', missing: true, optional: { description: 'for mysql', default: null } },
+        { module: 'pjsip', missing: true },
+        { module: 'pjsip', missing: true }
+      ] })
+    ]))
+    expect(found).toEqual([
+      { kind: 'missing-optional', module: 'gimp', repo: 'other', reach: 0, missing: ['webkitgtk3'] },
+      { kind: 'missing-dependency', module: 'asterisk', repo: 'other', reach: 0, missing: ['pjsip'] },
+      { kind: 'missing-optional', module: 'asterisk', repo: 'other', reach: 0, missing: ['mysql'] }
+    ])
   })
 
   it('counts only live modules that require a crater module', () => {
@@ -78,6 +95,16 @@ describe('moonbaseQuality', () => {
     ])
   })
 
+  it('keeps missing optional extras out of Fix next but lists them in their group', () => {
+    const optional = { description: 'extra', default: null }
+    const quality = moonbaseQuality(index([
+      module('big', { depends: [{ module: 'gone', missing: true, optional }], dependents: [{ module: 'x' }, { module: 'y' }, { module: 'z' }] }),
+      module('small', { depends: [{ module: 'gone', missing: true }] })
+    ]))
+    expect(quality.next.map(item => `${item.kind}:${item.module}`)).toEqual(['missing-dependency:small'])
+    expect(quality.groups.find(group => group.kind === 'missing-optional')?.count).toBe(1)
+  })
+
   it('counts version bumps in the last 30 days and the people behind them', () => {
     const bump = (date: string, author: string) => ({ commit: 'x', date, author, version: '2' })
     const quality = moonbaseQuality(index([
@@ -90,5 +117,18 @@ describe('moonbaseQuality', () => {
   it('copes with the empty index', () => {
     const quality = moonbaseQuality(index([], null))
     expect(quality).toMatchObject({ total: 0, next: [], recentBumps: { count: 0, people: 0 } })
+  })
+})
+
+describe('qualityReason', () => {
+  const item = (extra: Partial<QualityItem>): QualityItem => ({ kind: 'missing-dependency', module: 'm', repo: 'other', reach: 0, ...extra })
+
+  it('says which required modules are missing, singular or plural', () => {
+    expect(qualityReason(item({ missing: ['webkit'] }))).toBe('Needs webkit, which isn\'t in the moonbase')
+    expect(qualityReason(item({ missing: ['mysql', 'imap'], reach: 2 }))).toBe('Needs mysql, imap, which aren\'t in the moonbase · 2 modules depend on it')
+  })
+
+  it('words missing optional extras as an option', () => {
+    expect(qualityReason(item({ kind: 'missing-optional', missing: ['elinks'] }))).toBe('Offers elinks as an option, which isn\'t in the moonbase')
   })
 })

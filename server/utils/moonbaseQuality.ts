@@ -9,7 +9,9 @@ const NEXT = 10
 const PER_GROUP = 50
 const RECENT_DAYS = 30
 const DAY_MS = 86_400_000
-const KINDS: QualityKind[] = ['crater-needed', 'missing-dependency', 'http-source']
+const KINDS: QualityKind[] = ['crater-needed', 'missing-dependency', 'http-source', 'missing-optional']
+/** Missing optional extras don't stop an install, so they never take a place in Fix next. */
+const NEXT_KINDS: QualityKind[] = ['crater-needed', 'missing-dependency', 'http-source']
 
 /** Furthest reach first; core first when two tie, as lunar itself and the ISO build from it. */
 const byReach = (a: QualityItem, b: QualityItem) =>
@@ -25,8 +27,13 @@ export const qualityFindings = (index: MoonbaseIndex): QualityItem[] => {
     const base = { module: module.name, repo: module.repo }
     const dependents = distinct(module.dependents.map(dependent => dependent.module))
     const items: QualityItem[] = []
-    const missing = [...new Set(module.depends.filter(dependency => dependency.missing).map(dependency => dependency.module))]
+    const missingNames = (optional: boolean) => [...new Set(module.depends
+      .filter(dependency => dependency.missing && Boolean(dependency.optional) === optional)
+      .map(dependency => dependency.module))]
+    const missing = missingNames(false)
     if (missing.length) items.push({ kind: 'missing-dependency', ...base, reach: dependents, missing })
+    const missingOptional = missingNames(true)
+    if (missingOptional.length) items.push({ kind: 'missing-optional', ...base, reach: dependents, missing: missingOptional })
     if (module.crater) {
       const needed = distinct(module.dependents
         .filter(dependent => !dependent.optional && !crater.has(dependent.module))
@@ -72,7 +79,7 @@ export const moonbaseQuality = (index: MoonbaseIndex): MoonbaseQuality => {
     generatedAt: index.generatedAt,
     total: index.modules.length,
     recentBumps: recentBumps(index),
-    next: takeTurns(byKind, NEXT),
+    next: takeTurns(byKind.filter((_, position) => NEXT_KINDS.includes(KINDS[position]!)), NEXT),
     groups: KINDS.map((kind, position) => ({ kind, count: byKind[position]!.length, items: byKind[position]!.slice(0, PER_GROUP) }))
   }
 }
