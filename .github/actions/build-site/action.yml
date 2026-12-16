@@ -108,7 +108,8 @@ runs:
         GITHUB_TOKEN: ${{ github.token }}
         NUXT_APP_BASE_URL: ${{ steps.urls.outputs.base-path }}
         NUXT_PUBLIC_SITE_URL: ${{ steps.urls.outputs.site-url }}
-        NUXT_PUBLIC_INDEXABLE: 'false'
+        # Only the live site (no folder) may be indexed; previews stay out of search engines
+        NUXT_PUBLIC_INDEXABLE: ${{ inputs.folder == '' }}
 
     - name: Check links
       shell: bash
