@@ -187,6 +187,14 @@ describe('parseAliases', () => {
       '%JPEG': ['libjpeg-turbo']
     })
   })
+
+  // First two lines as in moonbase-core and moonbase-other: every module after the colon is a choice, as lunar reads them
+  it('reads every choice on a line', () => {
+    expect(parseAliases('%SSL:openssl libressl gnutls\n%GECKO_RENDERER:xulrunner thunderbird seamonkey\n%SSL:gnutls wolfssl\n')).toEqual({
+      '%SSL': ['openssl', 'libressl', 'gnutls', 'wolfssl'],
+      '%GECKO_RENDERER': ['xulrunner', 'thunderbird', 'seamonkey']
+    })
+  })
 })
 
 describe('isoDay', () => {
