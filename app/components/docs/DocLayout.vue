@@ -1,19 +1,22 @@
 <template>
-  <div class="flex">
-    <!-- Mobile sidebar toggle -->
-    <button
-      type="button"
-      class="fixed bottom-4 left-4 z-40 rounded-lg bg-blue-600 p-3 text-white shadow-lg lg:hidden"
-      :aria-expanded="sidebarOpen"
-      aria-controls="docs-sidebar"
-      aria-label="Toggle documentation navigation"
-      @click="sidebarOpen = !sidebarOpen"
-    >
-      <Icon
-        :name="sidebarOpen ? 'ph:x' : 'ph:list'"
-        class="h-6 w-6"
-      />
-    </button>
+  <!-- On phones and tablets, anchor targets have to clear the menu bar as well as the header -->
+  <div class="max-lg:[&_[id]]:scroll-mt-36 lg:flex">
+    <!-- Mobile sidebar toggle: a bar under the header, so it never sits on top of the text -->
+    <div class="sticky top-20 z-40 -mt-4 border-b border-gray-800 bg-gray-950 px-3 lg:hidden">
+      <button
+        type="button"
+        class="flex h-11 items-center gap-2 px-3 text-sm font-medium text-gray-300 hover:text-white"
+        :aria-expanded="sidebarOpen"
+        aria-controls="docs-sidebar"
+        @click="sidebarOpen = !sidebarOpen"
+      >
+        <Icon
+          :name="sidebarOpen ? 'ph:x' : 'ph:list'"
+          class="h-5 w-5"
+        />
+        Documentation menu
+      </button>
+    </div>
 
     <!-- Mobile sidebar overlay -->
     <Transition
@@ -31,7 +34,7 @@
 
     <aside
       id="docs-sidebar"
-      class="fixed top-24 left-0 z-40 max-h-[calc(100vh-6rem)] w-72 shrink-0 overflow-y-auto border-r border-gray-800 bg-gray-950 transition-transform duration-200 lg:sticky lg:z-0 lg:max-h-[calc(100vh-7rem)] lg:translate-x-0 lg:self-start"
+      class="fixed top-31 left-0 z-40 max-h-[calc(100dvh-7.75rem)] w-72 shrink-0 overflow-y-auto border-r border-gray-800 bg-gray-950 transition-transform duration-200 lg:sticky lg:top-24 lg:z-0 lg:max-h-[calc(100vh-7rem)] lg:translate-x-0 lg:self-start"
       :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
     >
       <slot name="sidebar" />

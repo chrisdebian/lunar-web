@@ -60,6 +60,27 @@
   content: none;
 }
 
+/* Long paths and commands in the text break on narrow screens instead of widening the page. */
+.prose {
+  overflow-wrap: break-word;
+}
+
+/* Markdown tables (ProseTable.vue). The box takes over the table's own margin, which would
+   otherwise add to its neighbours' inside a scroll container. */
+.prose .table-scroll {
+  margin-block: 1.75em;
+  overflow-x: auto;
+}
+
+/* Straight after a heading there's no top margin, as for anything else in prose */
+.prose :is(h2, h3, h4) + .table-scroll {
+  margin-top: 0;
+}
+
+.prose .table-scroll > table {
+  margin-block: 0;
+}
+
 @layer base {
   html {
     color-scheme: dark;

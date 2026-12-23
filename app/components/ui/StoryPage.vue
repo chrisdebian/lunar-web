@@ -55,6 +55,11 @@ defineProps<{
   color: var(--color-gray-200);
 }
 
+/* Tables here are set at full text size, so their margin is larger too */
+.story :deep(.table-scroll) {
+  margin-block: 2em;
+}
+
 /* The last section closes the page quietly, below the story */
 .story :deep(> h2:last-of-type) {
   margin-top: 4rem;
