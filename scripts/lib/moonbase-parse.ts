@@ -589,11 +589,12 @@ export const parseConfigure = (text: string, ctx: ExpandContext) => {
 export const parseAliases = (text: string) => {
   const aliases: Record<string, string[]> = {}
   for (const line of text.split('\n')) {
-    const match = line.trim().match(/^(%[\w-]+):(\S+)/)
+    // `%SSL:openssl libressl gnutls`: every word up to any further colon is a choice (lunar's `awk -F: '{print $2}'`)
+    const match = line.trim().match(/^(%[\w-]+):([^:]*)/)
     if (!match) continue
-    const [, alias, module] = match
+    const [, alias, choices] = match
     const providers = (aliases[alias!] ??= [])
-    if (!providers.includes(module!)) providers.push(module!)
+    for (const module of choices!.split(/\s+/)) if (module && !providers.includes(module)) providers.push(module)
   }
   return aliases
 }
