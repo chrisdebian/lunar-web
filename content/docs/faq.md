@@ -3,7 +3,7 @@ title: "Frequently Asked Questions"
 description: "Short answers to common questions about Lunar Linux: installing, optimizing, adding and removing modules, and the penguin in the logo"
 category: "general"
 tags: ["faq", "help", "troubleshooting", "guide"]
-lastUpdated: 2026-11-26
+lastUpdated: 2026-12-28
 order: 1
 foldQuestions: true
 ---
@@ -104,7 +104,7 @@ Some setups need things the other way around. Do whatever works for your machine
 To check that an ISO boots:
 
 ```bash
-qemu-system-x86_64 -enable-kvm -m 2048 -cdrom lunar-1.8.0-daily-YYYYMMDD-x86_64.iso -boot d
+qemu-system-x86_64 -enable-kvm -m 2048 -cdrom lunar-YYYYMMDD-x86_64.iso -boot d
 ```
 
 To test a full install, create a 20 GB disk image:
@@ -118,7 +118,7 @@ Boot the installer with the disk attached:
 ```bash
 qemu-system-x86_64 -enable-kvm -m 2048 -smp 2 -vga std \
   -drive file=lunar.qcow2,format=qcow2,if=virtio \
-  -cdrom lunar-1.8.0-daily-YYYYMMDD-x86_64.iso -boot d
+  -cdrom lunar-YYYYMMDD-x86_64.iso -boot d
 ```
 
 After the install, power off the VM and start the new system from the disk:

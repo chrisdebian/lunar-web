@@ -2,12 +2,10 @@
 title: Download Lunar Linux
 description: Installer images, older releases and the source behind them.
 featured:
-  version: 1.8.0
   channel: Daily build
   arch: x86_64
-  built: 2026-11-13
   # The daily file name carries its build date, so link the folder: it always holds the newest build.
-  href: https://download.lunar-linux.org/lunar/daily/
+  href: https://download.lunar-linux.org/daily/
   checksum: SHA-256
 ---
 
@@ -22,14 +20,14 @@ featured:
 Every ISO has a checksum file next to it in the same folder. Download both, then run this in that folder:
 
 ```bash
-sha256sum -c lunar-1.8.0-daily-*-x86_64.iso.sha256
+sha256sum -c lunar-*-x86_64.iso.sha256
 ```
 
 `OK` means the ISO arrived intact. Older releases ship SHA-1 or MD5 files instead; check them the same way with `sha1sum -c` or `md5sum -c`.
 
 ## Development builds
 
-The daily build is a snapshot of the upcoming 1.8.0 release. Each new build replaces the previous one in the [daily folder](https://download.lunar-linux.org/lunar/daily/).
+The daily build is a snapshot of Lunar as it is today. It has no version number, only the date it was built, which is in the file name. Pick the latest x86_64 file in the [daily folder](https://download.lunar-linux.org/daily/).
 
 - [1.8.0 release candidate 1](https://download.lunar-linux.org/lunar/testing/): an earlier test build from July 2019, kept in the testing folder. The daily build is newer.
 

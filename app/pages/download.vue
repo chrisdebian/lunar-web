@@ -12,31 +12,27 @@
         </p>
       </header>
 
-      <!-- The featured build, marked with the moon it was built under (real date, from frontmatter) -->
+      <!-- The featured build, with tonight's real moon. No build date: a new build can land any day. -->
       <section
         class="mt-12 grid gap-8 rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-10 sm:p-10"
         aria-labelledby="featured-title"
       >
         <MoonPhaseIcon
-          :phase="builtPhase"
+          :phase="tonightPhase"
           class="h-20 w-20 sm:h-28 sm:w-28"
         />
         <div>
           <p class="text-sm font-medium text-indigo-200">
-            {{ featured.channel }} · {{ featured.arch }}
+            {{ featured.arch }}
           </p>
           <h2
             id="featured-title"
             class="mt-2 text-3xl font-bold tracking-[-0.03em] text-white sm:text-4xl"
           >
-            Lunar {{ featured.version }}
+            Lunar {{ featured.channel.toLowerCase() }}
           </h2>
           <p class="mt-3 text-gray-400">
-            Built <time
-              :datetime="String(featured.built)"
-              class="tabular-nums"
-            >{{ formatDate(featured.built) }}</time>
-            under a <span class="text-indigo-300/80">{{ moonPhaseName(builtPhase).toLowerCase() }}</span>.
+            A bootable installer for <span class="whitespace-nowrap">64-bit</span> PCs. Pick the newest {{ featured.arch }} file in the folder.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a
@@ -80,7 +76,13 @@ if (!data.value) {
 
 const page = computed(() => data.value!)
 const featured = computed(() => page.value.featured)
-const builtPhase = computed(() => moonPhaseAt(new Date(featured.value.built)))
+
+// Tonight's phase is filled in by the browser (the static build would be stale); a full moon until then.
+const tonightPhase = ref(0.5)
+
+onMounted(() => {
+  tonightPhase.value = moonPhaseAt()
+})
 
 usePageSeo({
   title: page.value.title,
