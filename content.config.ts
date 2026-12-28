@@ -36,11 +36,8 @@ export default defineContentConfig({
       source: 'download.md',
       schema: z.object({
         featured: z.object({
-          version: z.string(),
           channel: z.string(),
           arch: z.string(),
-          // Date of the build the page describes; the release's moon phase is drawn from it.
-          built: z.date(),
           href: z.string(),
           checksum: z.string()
         })

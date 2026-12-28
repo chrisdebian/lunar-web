@@ -198,7 +198,7 @@ Lunar's story isn't really about a Linux distribution. It's about a community th
 ::history-chapter{phase="1" when="Now"}
 ## The next new moon
 
-Every lunar month ends the way it began, with a new moon, and the next cycle is already rising: Lunar 1.8.0 is built every day. [Take the daily build for a spin](/download), say hello in [#lunar on Libera.Chat](https://web.libera.chat/#lunar), or [help write the next chapter](/docs/contributing).
+Every lunar month ends the way it began, with a new moon, and the next cycle is already rising: a new Lunar ISO is built every day. [Take the daily build for a spin](/download), say hello in [#lunar on Libera.Chat](https://web.libera.chat/#lunar), or [help write the next chapter](/docs/contributing).
 
 The Moon keeps going. So does Lunar.
 ::

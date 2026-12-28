@@ -36,7 +36,7 @@
             Download the ISO
           </h3>
           <p class="mt-2 text-gray-400">
-            The {{ featured?.version }} {{ featured?.channel.toLowerCase() }}, a bootable installer for <span class="whitespace-nowrap">64-bit</span> PCs.
+            The latest {{ featured?.channel.toLowerCase() }}, a bootable installer for <span class="whitespace-nowrap">64-bit</span> PCs.
           </p>
           <!-- Same featured build as /download (content/download.md frontmatter) -->
           <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">

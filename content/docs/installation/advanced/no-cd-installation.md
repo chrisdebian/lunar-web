@@ -4,7 +4,7 @@ description: "Download the daily ISO, check it, and write it to a USB stick from
 category: "installation"
 tags: ["installation", "advanced", "usb", "iso"]
 order: 1
-lastUpdated: 2026-11-30
+lastUpdated: 2026-12-28
 ---
 
 The Lunar ISO is a hybrid image: the same file boots from a USB stick or a DVD, on BIOS and UEFI
@@ -16,24 +16,24 @@ You need a USB stick of 4 GB or more. **Writing the image erases everything on t
 ## Download the ISO
 
 The daily ISO is about 2.1 GB. Download it and its checksum file from the
-[daily folder](https://download.lunar-linux.org/lunar/daily/), which always holds the newest build.
-Both file names carry the build date:
+[daily folder](https://download.lunar-linux.org/daily/), and pick the latest
+x86_64 build if there are several. Both file names carry the build date:
 
-- `lunar-1.8.0-daily-YYYYMMDD-x86_64.iso`
-- `lunar-1.8.0-daily-YYYYMMDD-x86_64.iso.sha256`
+- `lunar-YYYYMMDD-x86_64.iso`
+- `lunar-YYYYMMDD-x86_64.iso.sha256`
 
 ## Check the download
 
 In the folder that holds both files, run:
 
 ```bash
-sha256sum -c lunar-1.8.0-daily-*-x86_64.iso.sha256
+sha256sum -c lunar-*-x86_64.iso.sha256
 ```
 
 On macOS:
 
 ```bash
-shasum -a 256 -c lunar-1.8.0-daily-*-x86_64.iso.sha256
+shasum -a 256 -c lunar-*-x86_64.iso.sha256
 ```
 
 `OK` means the ISO arrived intact. If it says anything else, download the ISO again.
@@ -58,7 +58,7 @@ shasum -a 256 -c lunar-1.8.0-daily-*-x86_64.iso.sha256
 3. Write the image:
 
    ```bash
-   sudo dd if=lunar-1.8.0-daily-YYYYMMDD-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
+   sudo dd if=lunar-YYYYMMDD-x86_64.iso of=/dev/sdX bs=4M status=progress conv=fsync
    ```
 
    Write to the whole device, such as `/dev/sdb`, not to a partition such as `/dev/sdb1`, or the
@@ -78,7 +78,7 @@ shasum -a 256 -c lunar-1.8.0-daily-*-x86_64.iso.sha256
 
    ```bash
    diskutil unmountDisk /dev/diskN
-   sudo dd if=lunar-1.8.0-daily-YYYYMMDD-x86_64.iso of=/dev/rdiskN bs=4m
+   sudo dd if=lunar-YYYYMMDD-x86_64.iso of=/dev/rdiskN bs=4m
    ```
 
    Use `rdiskN` rather than `diskN`: the raw device is much faster. Press **Ctrl+T** to see how far
